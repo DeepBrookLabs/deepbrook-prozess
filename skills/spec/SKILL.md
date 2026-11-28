@@ -53,8 +53,8 @@ Fertig, wenn jedes Sub-Issue auf dem Board Status und Bereich hat und das Issue 
 ## Abnahme
 
 1. Geh jedes AK der Spec durch und ordne ihm einen Beleg zu: einen grünen Test (Name, Lauf) oder eine Abnahme durch den Nutzer.
-2. Prüf die AK, die der Nutzer bestätigen muss (Optik, Geräte, externe Dienste), einzeln mit ihm. Fällt eins durch, leg ein Ticket als Sub-Issue an; die Spec bleibt dann in Phase Stand.
-3. Stand-Zeile der Spec auf „Status: umgesetzt“ mit Tickets und Abnahmedatum, Status in `docs/specs/README.md`, PR mit dem Skill `pr`, als Spec-PR aufs Board (Skill `prozess`).
+2. Prüf die AK, die der Nutzer bestätigen muss (Optik, Geräte, externe Dienste), einzeln mit ihm. Bring den Stand vorher dorthin, wo er prüft (nach den Projektregeln unter `docs/agents/`), und gib ihm nummerierte Prüfschritte. Fällt ein AK durch, leg ein Ticket als Sub-Issue an; die Spec bleibt dann in Phase Stand.
+3. Stand-Zeile der Spec auf „Status: umgesetzt“ mit Tickets und Abnahmedatum, Status in `docs/specs/README.md`. Diesen Commit, der nur die beiden Statuszeilen ändert, legst du direkt auf `main` und pushst ihn, ohne Branch und PR.
 4. Schließ das Issue mit einem Kommentar und setz die Karte auf Erledigt. `sliced` bleibt stehen.
 
 Fertig, wenn jedes AK einen Beleg hat und die Karte in Erledigt liegt.
