@@ -24,7 +24,10 @@ Die Projektwerte liegen als Markdown unter `docs/agents/`. `/projekt-anlegen` sc
 Befehle mit diesen Werten:
 
 - Aufs Board legen: `gh project item-add <n> --owner <owner> --url <issue-url>`
-- Item-ID: `gh project item-list <n> --owner <owner> --format json -L 500 --jq '.items[] | select(.content.number == <nr> and .content.repository == "<owner>/<repo>") | .id'`
+- Item-ID eines Issues: `gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){issue(number:<nr>){projectItems(first:5){nodes{id project{number}}}}}}' --jq '.data.repository.issue.projectItems.nodes[] | select(.project.number == <n>) | .id'`
+- Status und Item-ID aller offenen Issues in **einer** Abfrage (für nachrückende Tickets, Karten in einer Spalte, Asset-Prüfung): `gh api graphql -f query='{repository(owner:"<owner>",name:"<repo>"){issues(states:OPEN,first:100){nodes{number title projectItems(first:5){nodes{id project{number} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}}' --jq '.data.repository.issues.nodes[] | {number, title, item: (.projectItems.nodes[] | select(.project.number == <n>))}'`. Statusnamen können ein Emoji-Präfix tragen, filtere mit `endswith("Review")`. Offene Spec-PRs analog über `pullRequests(states:OPEN)`.
+- `gh project item-list` lädt das ganze Board samt Erledigt-Spalte und filtert erst danach; nimm es nur, wenn wirklich das ganze Board gebraucht wird (siehe Skill `prozess`, „Sparsame Ausgaben“).
+- Offene Blocker eines Issues über REST zählen, das schont das GraphQL-Kontingent: `gh api repos/<owner>/<repo>/issues/<nr> --jq .issue_dependencies_summary.blocked_by`
 - Status oder Bereich setzen: `gh project item-edit --project-id <Board-ID> --id <item-id> --field-id <Feld> --single-select-option-id <option-id>`
 - Schlägt ein Aufruf mit einer ID fehl: `gh project field-list <n> --owner <owner> --format json` und die Projektwerte berichtigen.
 
