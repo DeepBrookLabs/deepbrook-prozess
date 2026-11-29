@@ -45,6 +45,14 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 
 Was in den Verlauf gelangt, wird mit jeder Nachricht erneut gesendet. Hol Test-, Build- und `gh`-Ausgaben gefiltert (`--jq`, `tail`, `grep`, `--quiet`) und lade bei einem Fehler gezielt nach; lies große Dateien abschnittsweise und gib breite Suchen über viele Dateien an einen Explore-Agenten.
 
+Board-Abfragen kosten GraphQL-Kontingent; zu viele in kurzer Folge sperren GitHub-Anfragen vorübergehend (secondary rate limit), auch wenn das Stundenkontingent noch reicht.
+
+- Beantworte Board-Fragen über die **offenen Issues in einer Abfrage** (Befehle in [projektkonfiguration.md](projektkonfiguration.md)); geschlossene Tickets kommen darin nicht vor.
+- `gh project item-list` nur, wenn wirklich das ganze Board gebraucht wird: höchstens einmal je Ablauf, Ergebnis wiederverwenden, **nie in einer Schleife**.
+- Blocker über REST zählen (`issue_dependencies_summary.blocked_by`), nicht über GraphQL.
+- Bei einer Sperre einmal nach ihrem Ablauf erneut versuchen, keine Wiederholungsschleife.
+- Nutzt die Projektkonfiguration noch `item-list` (z. B. für eine Prüfung zu Sitzungsbeginn), stell sie auf die Abfrage über offene Issues um.
+
 ## Inbox
 
 `inbox/` ist git-ignoriert und die Ablage des Nutzers für Konzeptbilder, Notizen und PDFs. Schau beim Arbeiten an einer Spec oder einem Ticket dort nach passenden Dateien. Geht eine Datei in eine Spec oder ein Ticket ein, verschiebst du sie an ihren festen Ort im Repo (Bilder zu den Unterlagen der Spec, Dokumente nach Absprache) und verlinkst sie dort; in `inbox/` liegt sie danach nicht mehr.
