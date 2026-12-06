@@ -4,7 +4,7 @@ description: Richtet ein Projekt im Entwicklungsprozess von DeepBrookLabs ein �
 disable-model-invocation: true
 ---
 
-Führt den Nutzer im aktuellen Ordner durchs Setup eines Projekts. Du führst das Gespräch; die festen Schritte erledigen die Skripte in `scripts/` neben dieser Datei (Node.js, ohne Abhängigkeiten); `<skill>` in den Befehlen unten ist der Ordner dieser Datei. Jedes Skript hat `--dry-run`: Lass es zuerst trocken laufen, zeig dem Nutzer die Ausgabe knapp und starte den Lauf, wenn sie passt. Sprich Deutsch, einfach und ohne Fachjargon; der Nutzer kann ein Anfänger sein.
+Führt den Nutzer im aktuellen Ordner durchs Setup eines Projekts. Du führst das Gespräch; die festen Schritte erledigen die Skripte in `scripts/` neben dieser Datei (Node.js, ohne Abhängigkeiten); `<skill>` in den Befehlen unten ist der Ordner dieser Datei. Jedes Skript hat `--dry-run`: Lass es zuerst trocken laufen, zeig dem Nutzer die Ausgabe knapp und starte den Lauf, wenn sie passt. Was auf GitHub endgültig entfernt wird (Labels, Board-Optionen samt ihrer Kartenwerte), entfernt ein Skript nur, nachdem der Nutzer genau diesem Schritt zugestimmt hat. Sprich Deutsch, einfach und ohne Fachjargon; der Nutzer kann ein Anfänger sein.
 
 ## 1. Voraussetzungen
 
@@ -80,7 +80,7 @@ node <skill>/scripts/board.mjs --repo <owner>/<repo> --assets ja --bereich "…"
 
 Ist mit dem Repo schon ein Board verknüpft, hält das Skript an und nennt es. Frag, ob trotzdem ein neues Board entstehen soll; nur bei Ja mit `--neues-board` starten. Sonst überspring den Schritt, und die IDs in `docs/agents/issue-tracker.md` trägst du mit dem Nutzer von Hand ein (`gh project field-list <nr> --owner <owner> --format json`).
 
-Das Skript kopiert das Vorlage-Board, verknüpft es mit dem Repo, setzt Spalten und Bereiche und schreibt die IDs in `docs/agents/issue-tracker.md`. Meldet es eine ausgeschaltete Automatik, gib dem Nutzer den Link und bitte ihn, sie einzuschalten.
+Das Skript kopiert das Vorlage-Board, verknüpft es mit dem Repo, setzt Spalten und Bereiche und schreibt die IDs in `docs/agents/issue-tracker.md`. Spalten und Bereiche, die es dabei entfernt, entfernt es nur auf der frischen Kopie; ein vorhandenes Board fasst es nicht an. Meldet es eine ausgeschaltete Automatik, gib dem Nutzer den Link und bitte ihn, sie einzuschalten.
 
 ## 7. Skills
 
@@ -98,7 +98,7 @@ Installiert die Skills nach `.claude/skills/` und schreibt `skills-lock.json`. D
 
 ## Bestehendes Projekt
 
-Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine. Sonst ändert er nichts.
+Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine. Sonst ändert er nichts. Soll das Board ein neues Bereich-Set bekommen, gilt stattdessen „Bereiche umziehen“.
 
 1. Lies `docs/agents/prozess.md`. Steht dort schon eine Zeile `- **Engine:** …`, ist nichts zu tun; sag das dem Nutzer und hör auf.
 2. Bei Projektart Spiel stell die Engine-Frage wie in Schritt 2 (mit Vorschlag Godot bei vorhandener `project.godot`). Bei Projektart Anderes fragst du nicht.
@@ -110,3 +110,20 @@ Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine.
    Es ergänzt die Zeile Engine in `prozess.md` und bei Godot die Zeile zu `godot-regeln` unter „Arbeitsregeln“ in `CLAUDE.md`. Andere Argumente lehnt es hier ab.
 5. `node <skill>/scripts/skills.mjs --dry-run`: Es installiert nur fehlende Skills, also bei Godot `godot-regeln`.
 6. Commit „Engine im Setup ergänzt“, PR öffnen und dem Nutzer zum Mergen geben. Danach Claude Code neu starten, damit der neue Skill geladen wird.
+
+## Bereiche umziehen
+
+Nur wenn der Nutzer ein bestehendes Board auf ein neues Bereich-Set umstellen will (z. B. nach einer neuen Projektart). Das Skript legt die neuen Bereiche an, setzt jede Karte um und **entfernt danach die alten Bereiche endgültig**.
+
+1. Board-Nummer und Besitzer stehen in `docs/agents/issue-tracker.md` unter Projektwerte. Leg einen Branch an (Skill `prozess`, „Ticket umsetzen“), denn danach ändern sich die Options-IDs dort.
+2. Frag das neue Set (wie in Schritt 2 unter Anderes) und für jeden alten Bereich, der darin fehlt, wohin seine Karten sollen. Spec und Entscheidung bleiben immer.
+3. Erst trocken:
+   ```
+   node <skill>/scripts/bereich-umzug.mjs --owner <Konto> --board <Nummer> --bereich "<Name>::<Wofür>" … --zuordnung "<Alt>=<Neu>" … --dry-run
+   ```
+   Der Trockenlauf listet jede Karte mit altem und neuem Bereich. Zeig ihn dem Nutzer.
+4. Sag dem Nutzer vor dem echten Lauf ausdrücklich:
+   - Die alten Bereiche entfallen endgültig; zurückholen lassen sie sich nicht.
+   - **Archivierte Karten** sieht das Skript nicht (GitHub liefert sie nicht aus). Sie behalten keinen Bereich, der entfällt. Soll eine ihn behalten, holt der Nutzer sie vorher aus dem Archiv und der Trockenlauf läuft erneut.
+5. Den echten Lauf (ohne `--dry-run`) startest du erst nach einem ausdrücklichen Ja zu genau diesem Trockenlauf.
+6. Trag die neuen Options-IDs des Felds Bereich in `docs/agents/issue-tracker.md` ein (`gh project field-list <nr> --owner <owner> --format json`), passe die Bereiche in `docs/agents/prozess.md` an, Commit und PR.
