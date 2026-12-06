@@ -8,8 +8,7 @@
 // Nutzer selbst ein. Exit-Code 0: alles da, 1: mindestens ein Punkt offen.
 
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
+import { isMain } from './main.mjs';
 
 const MIN_NODE = 18;
 const SCOPES = ['repo', 'project'];
@@ -93,4 +92,4 @@ function main() {
   process.exit(ok ? 0 : 1);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (isMain(import.meta.url)) main();

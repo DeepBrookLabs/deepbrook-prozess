@@ -27,6 +27,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { parseBereich, assignColors } from './board.mjs';
+import { isMain } from './main.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const VORLAGEN = path.join(here, '..', 'vorlagen');
@@ -337,7 +338,7 @@ function main() {
   console.log(`Weiter mit: node board.mjs ${boardArgs(opts).map(quote).join(' ')}`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     main();
   } catch (e) {
