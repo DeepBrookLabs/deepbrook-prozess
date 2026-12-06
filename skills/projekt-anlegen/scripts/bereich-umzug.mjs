@@ -18,10 +18,9 @@
 // Archivierte Karten liefert die GitHub-API nicht (weder GraphQL noch REST). Sie werden nicht umgesetzt
 // und verlieren einen entfallenen Bereich. Wer sie behalten will, holt sie vorher aus dem Archiv.
 
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 import { gh, graphql, updateOptions } from './gh.mjs';
 import { parseBereich, assignColors } from './board.mjs';
+import { isMain } from './main.mjs';
 
 const FIXED_BEREICHE = ['Spec', 'Entscheidung'];
 const FIXED_COLORS = { spec: 'PINK', entscheidung: 'YELLOW' };
@@ -230,7 +229,7 @@ function main() {
   console.log('Fertig.');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     main();
   } catch (e) {

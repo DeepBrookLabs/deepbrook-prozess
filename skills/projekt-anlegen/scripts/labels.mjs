@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { isMain } from './main.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -111,7 +112,7 @@ function main() {
   console.log('Fertig.');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     main();
   } catch (e) {
