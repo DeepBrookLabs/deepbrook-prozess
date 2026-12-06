@@ -37,9 +37,10 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 
 1. Branch anlegen, Karte auf In Arbeit.
 2. Umsetzen, wo möglich testgetrieben (Skill `tdd`).
-3. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Schließt der PR das letzte offene Sub-Issue einer Spec, setzt er auch ihre Stand-Zeile und ihren Eintrag in `docs/specs/README.md` auf „umgesetzt, Abnahme ausstehend“; die Abnahme macht `/spec`.
-4. Vor jedem weiteren Push auf den Branch `gh pr view <nr> --json state` prüfen. Ist der PR schon gemergt, biete einen Folge-PR vom selben Branch an. Mergen nur, wenn der Nutzer genau diesen PR freigibt.
-5. Nach dem Merge: Nachlauf wie unter „Nach dem Schließen“, dann dem Nutzer `/clear` vorschlagen und das nächste startbare Ticket nennen.
+3. Nennt `prozess.md` eine **Engine**, geh vor dem PR die Prüfliste ihrer **Engine-Regeln** (Skill `<engine>-regeln`, z. B. `godot-regeln`) an der Änderung durch und hak sie im PR-Text ab. Jeder Punkt ist erfüllt, nicht betroffen oder eine Ausnahme mit einem Satz Begründung; ein verletzter Punkt ohne Begründung bleibt offen, und der PR ist nicht fertig.
+4. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Schließt der PR das letzte offene Sub-Issue einer Spec, setzt er auch ihre Stand-Zeile und ihren Eintrag in `docs/specs/README.md` auf „umgesetzt, Abnahme ausstehend“; die Abnahme macht `/spec`.
+5. Vor jedem weiteren Push auf den Branch `gh pr view <nr> --json state` prüfen. Ist der PR schon gemergt, biete einen Folge-PR vom selben Branch an. Mergen nur, wenn der Nutzer genau diesen PR freigibt.
+6. Nach dem Merge: Nachlauf wie unter „Nach dem Schließen“, dann dem Nutzer `/clear` vorschlagen und das nächste startbare Ticket nennen.
 
 ## Sparsame Ausgaben
 

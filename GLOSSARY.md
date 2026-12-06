@@ -25,3 +25,11 @@ _Vermeiden:_ Settings, Config
 **Nutzerbegriff**
 Das Wort, mit dem ein Projekt die Menschen bezeichnet, die das Ergebnis benutzen (Standard „Nutzer“, bei Spielen „Spieler“). `/spec-idee` fragt damit nach dem Ziel einer Idee.
 _Vermeiden:_ Zielgruppe, Persona
+
+**Engine**
+Der Wert in `prozess.md` (`Godot` oder `keine`), der bestimmt, welche Engine-Regeln ein Projekt hat.
+_Vermeiden:_ Framework, Plattform
+
+**Engine-Regeln**
+Ein Skill mit Pflichtregeln und Prüfliste für eine Engine, z. B. `godot-regeln`. Der Agent lädt ihn vor Arbeit am Client und hakt die Prüfliste vor dem PR im PR-Text ab. Weitere Engines kämen als eigener Skill dazu.
+_Vermeiden:_ Styleguide, Coding-Standards
