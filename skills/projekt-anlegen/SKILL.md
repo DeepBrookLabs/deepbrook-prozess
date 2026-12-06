@@ -20,6 +20,8 @@ Ist etwas offen, halte an und erklär jeden Punkt Schritt für Schritt mit dem H
 
 Starte das Skript danach erneut und mach erst weiter, wenn alles ✓ ist.
 
+**Schon eingerichtet?** Gibt es im Ordner schon `docs/agents/prozess.md`, läuft das Projekt bereits mit dem Prozess. Dann gilt nur der Abschnitt „Bestehendes Projekt“ am Ende; die Schritte 2 bis 8 entfallen.
+
 ## 2. Fragen
 
 Stell **genau eine Frage pro Nachricht**, jeweils mit einem Vorschlag, und warte auf die Antwort, bevor du die nächste stellst. Mehrere Fragen auf einmal verwirren Anfänger: Sie beantworten nur die letzte. Das gilt für alle Rückfragen im Setup, auch für die Unterfragen unten und die Fragen zu vorhandenen Dateien.
@@ -29,7 +31,8 @@ Stell **genau eine Frage pro Nachricht**, jeweils mit einem Vorschlag, und warte
 3. **Vision** in ein bis drei Sätzen: Was entsteht, für wen, was macht es besonders?
 4. **Projektart:** „Was entwickelst du? Spiel / Anderes“. Die Projektarten liegen unter `vorlagen/projektarten/`.
    - **Spiel:** Stell die Fragen aus der Spalte „Nur wenn“ der Bereiche-Tabelle (z. B. „Hat dein Spiel einen Online-Teil?“). Jeder Bereich mit Ja geht als `--ja <Bereich>` an das Vorlagen-Skript.
-   - **Anderes:** Frag nacheinander
+     Frag danach die **Engine:** „Mit welcher Engine entwickelst du? Godot / andere / weiß noch nicht“. Liegt im Ordner oder einem Unterordner schon eine `project.godot`, schlag Godot vor. Bei Godot geht `--engine godot` an das Vorlagen-Skript; das Projekt bekommt dann den Skill `godot-regeln` mit Regeln und Prüfliste für den Godot-Client. Bei „andere“ und „weiß noch nicht“ entfällt das Argument (Engine `keine`); die Regeln lassen sich später mit einem erneuten `/projekt-anlegen` nachholen.
+   - **Anderes:** Keine Engine-Frage. Frag nacheinander
      - das Wort für die Menschen, die das Ergebnis benutzen (Standard „Nutzer“, z. B. „Kunde“ oder „Leser“),
      - ob es eine Spalte Assets für Bilder und Grafiken geben soll (ja/nein),
      - welche Bereiche das Board außer Spec und Entscheidung bekommt: je Bereich ein Name und wofür er steht (z. B. „Oberfläche – Seiten und Bedienung“). Schlag zwei bis vier passend zur Vision vor.
@@ -47,7 +50,7 @@ Ist der Ordner noch kein Git-Repo: `git init -b main`. Dann `gh repo create <own
 ## 4. Vorlagen
 
 ```
-node <skill>/scripts/vorlagen.mjs --repo <owner>/<repo> --name "<Name>" --vision "<Vision>" --projektart spiel [--ja Server] --dry-run
+node <skill>/scripts/vorlagen.mjs --repo <owner>/<repo> --name "<Name>" --vision "<Vision>" --projektart spiel [--ja Server] [--engine godot] --dry-run
 ```
 
 Bei Anderes statt `--ja`: `--projektart anderes --nutzerbegriff <Wort> --assets ja|nein --bereich "<Name>::<Wofür>"` je Bereich. Das Skript legt Ordner und Dateien an (CLAUDE.md, README.md, GLOSSARY.md, `.gitignore` mit `inbox/`, `docs/`, Spec-Issue-Vorlage) und schreibt `docs/agents/prozess.md`. Die letzte Zeile nennt die Argumente für das Board-Skript.
@@ -85,10 +88,25 @@ Das Skript kopiert das Vorlage-Board, verknüpft es mit dem Repo, setzt Spalten 
 node <skill>/scripts/skills.mjs --dry-run
 ```
 
-Installiert die Skills nach `.claude/skills/` und schreibt `skills-lock.json`.
+Installiert die Skills nach `.claude/skills/` und schreibt `skills-lock.json`. Die Engine liest das Skript aus `docs/agents/prozess.md`; bei Godot kommt `godot-regeln` dazu. Skills, die `skills-lock.json` schon nennt, installiert es nicht erneut.
 
 ## 8. Abschluss
 
 1. `git add -A`, Commit „Projekt angelegt“, `git push -u origin main`.
 2. Prüf, dass `docs/agents/` die vier Dateien `issue-tracker.md`, `triage-labels.md`, `domain.md` und `prozess.md` enthält und `issue-tracker.md` den Abschnitt Projektwerte hat.
 3. Zeig dem Nutzer Repo- und Board-Link und erklär den nächsten Schritt in einem Satz: Claude Code neu starten, damit die Skills geladen werden, dann die erste Idee mit `/spec-idee` festhalten. Dateien wie Konzeptbilder oder Notizen kann er jederzeit in `inbox/` legen.
+
+## Bestehendes Projekt
+
+Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine. Sonst ändert er nichts.
+
+1. Lies `docs/agents/prozess.md`. Steht dort schon eine Zeile `- **Engine:** …`, ist nichts zu tun; sag das dem Nutzer und hör auf.
+2. Bei Projektart Spiel stell die Engine-Frage wie in Schritt 2 (mit Vorschlag Godot bei vorhandener `project.godot`). Bei Projektart Anderes fragst du nicht.
+3. Leg einen Branch an (Skill `prozess`, „Ticket umsetzen“).
+4. Vorlagen-Skript nur mit der Engine, erst trocken:
+   ```
+   node <skill>/scripts/vorlagen.mjs [--engine godot] --dry-run
+   ```
+   Es ergänzt die Zeile Engine in `prozess.md` und bei Godot die Zeile zu `godot-regeln` unter „Arbeitsregeln“ in `CLAUDE.md`. Andere Argumente lehnt es hier ab.
+5. `node <skill>/scripts/skills.mjs --dry-run`: Es installiert nur fehlende Skills, also bei Godot `godot-regeln`.
+6. Commit „Engine im Setup ergänzt“, PR öffnen und dem Nutzer zum Mergen geben. Danach Claude Code neu starten, damit der neue Skill geladen wird.

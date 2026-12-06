@@ -65,12 +65,14 @@ npx skills add DeepBrookLabs/deepbrook-prozess --skill projekt-anlegen -g -a cla
 Das Setup
 
 1. prüft die Voraussetzungen,
-2. fragt nach Name, GitHub-Konto, einer kurzen Vision und der Projektart (Spiel oder Anderes),
+2. fragt nach Name, GitHub-Konto, einer kurzen Vision und der Projektart (Spiel oder Anderes), bei einem Spiel auch nach der Engine (bei Godot kommen die Godot-Regeln dazu),
 3. fasst alles zusammen und legt erst nach deinem Ja los: Repo, Ordner und Vorlagen, Labels, Kanban-Board und Skills.
 
 Jeder Schritt läuft zuerst als Trockenlauf, du siehst also vorher, was passiert. In einem bestehenden Repo ändert das Setup vorhandene Dateien, Labels oder Boards nur nach Rückfrage.
 
 Danach startest du Claude Code neu, damit es die Skills lädt, und hältst die erste Idee mit `/spec-idee` fest.
+
+Ist ein Projekt schon eingerichtet, ergänzt ein erneuter Aufruf von `/projekt-anlegen` nur, was neu im Setup ist (die Engine-Frage), und lässt alles andere stehen.
 
 ## Skills aktuell halten
 

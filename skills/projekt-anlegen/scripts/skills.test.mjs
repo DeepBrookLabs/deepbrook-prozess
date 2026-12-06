@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadConfig, installCommands } from './skills.mjs';
 
+
 test('Konfiguration: 12 Skills von Matt fest gepinnt, vier aus dem Paket', () => {
   const [matt, paket] = loadConfig().sources;
   assert.equal(matt.source, 'mattpocock/skills');
@@ -11,6 +12,7 @@ test('Konfiguration: 12 Skills von Matt fest gepinnt, vier aus dem Paket', () =>
   for (const s of ['grill-with-docs', 'to-spec', 'to-tickets', 'setup-matt-pocock-skills']) assert.ok(!matt.skills.includes(s), s);
   assert.equal(paket.source, 'DeepBrookLabs/deepbrook-prozess');
   assert.deepEqual(paket.skills, ['prozess', 'spec', 'spec-idee', 'to-tickets']);
+  assert.deepEqual(paket.engineSkills, { Godot: ['godot-regeln'] });
 });
 
 test('Ein Aufruf je Quelle, mit ref nur wo gepinnt', () => {
@@ -22,4 +24,24 @@ test('Ein Aufruf je Quelle, mit ref nur wo gepinnt', () => {
     ['-y', 'skills', 'add', 'a/b#abc', '--skill', 'x', '--skill', 'y', '-a', 'claude-code', '-y'],
     ['-y', 'skills', 'add', 'c/d', '--skill', 'z', '-a', 'claude-code', '-y'],
   ]);
+});
+
+const paketConfig = { sources: [
+  { source: 'a/b', ref: 'abc', skills: ['x'] },
+  { source: 'c/d', skills: ['z'], engineSkills: { Godot: ['godot-regeln'] } },
+] };
+
+test('godot-regeln nur bei Engine Godot', () => {
+  assert.deepEqual(installCommands(paketConfig, { engine: 'Godot' })[1],
+    ['-y', 'skills', 'add', 'c/d', '--skill', 'z', '--skill', 'godot-regeln', '-a', 'claude-code', '-y']);
+  for (const engine of ['keine', undefined]) {
+    assert.ok(!installCommands(paketConfig, { engine }).flat().includes('godot-regeln'), String(engine));
+  }
+});
+
+test('Bestehendes Projekt: nur fehlende Skills, Quellen ohne fehlende entfallen', () => {
+  assert.deepEqual(installCommands(paketConfig, { engine: 'Godot', installed: ['x', 'z'] }), [
+    ['-y', 'skills', 'add', 'c/d', '--skill', 'godot-regeln', '-a', 'claude-code', '-y'],
+  ]);
+  assert.deepEqual(installCommands(paketConfig, { engine: 'Godot', installed: ['x', 'z', 'godot-regeln'] }), []);
 });

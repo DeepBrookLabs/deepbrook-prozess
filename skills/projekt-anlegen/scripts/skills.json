@@ -20,7 +20,8 @@
     },
     {
       "source": "DeepBrookLabs/deepbrook-prozess",
-      "skills": ["prozess", "spec", "spec-idee", "to-tickets"]
+      "skills": ["prozess", "spec", "spec-idee", "to-tickets"],
+      "engineSkills": { "Godot": ["godot-regeln"] }
     }
   ]
 }
