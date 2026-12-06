@@ -7,7 +7,7 @@ Die Projektwerte liegen als Markdown unter `docs/agents/`. `/projekt-anlegen` sc
 | `issue-tracker.md` | GitHub-Befehle (Konvention von Matt Pocock) und am Ende der Abschnitt **Projektwerte** |
 | `triage-labels.md` | Übersetzung der Triage-Rollen in die Label-Namen des Repos |
 | `domain.md` | wo Glossar und ADRs liegen |
-| `prozess.md` | Projektart, Nutzerbegriff, Assets-Spalte, Bereiche |
+| `prozess.md` | Projektart, Nutzerbegriff, Assets-Spalte, Engine, Bereiche |
 
 ## Abschnitt Projektwerte in `issue-tracker.md`
 
@@ -39,6 +39,7 @@ Befehle mit diesen Werten:
 - **Projektart:** Spiel | Anderes
 - **Nutzerbegriff:** <Nutzer | Spieler | …>
 - **Assets-Spalte:** ja | nein
+- **Engine:** Godot | keine
 
 ## Bereiche
 
@@ -54,4 +55,5 @@ Optional: Regeln, die nur in diesem Projekt gelten und den Prozess-Skill ergänz
 ```
 
 - Der **Nutzerbegriff** ist das Wort für die Menschen, die das Ergebnis benutzen (Standard „Nutzer“, bei Spielen „Spieler“). `/spec-idee` fragt damit nach dem Ziel der Idee.
+- Die **Engine** bestimmt die Engine-Regeln des Projekts: Bei `Godot` ist der Skill `godot-regeln` installiert, CLAUDE.md lässt ihn vor Arbeit am Godot-Client laden, und vor jedem PR wird seine Prüfliste abgehakt (Skill `prozess`, „Ticket umsetzen“). `keine` steht bei Projektart Anderes und bei Spielen ohne Godot. Fehlt die Zeile (Projekt von vor der Engine-Frage), ergänzt sie ein erneuter Lauf von `/projekt-anlegen`.
 - Die **Bereiche** Spec und Entscheidung gibt es in jedem Projekt; die übrigen bringt die Projektart mit.

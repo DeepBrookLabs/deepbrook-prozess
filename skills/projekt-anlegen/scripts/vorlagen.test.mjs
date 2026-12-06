@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   parseProjektart,
   loadProjektart,
@@ -15,6 +16,14 @@ import {
   bereicheTable,
   boardArgs,
   applyPlan,
+  engineValue,
+  engineValues,
+  readEngine,
+  readProjektart,
+  addEngineLine,
+  addSkillLine,
+  planNachtrag,
+  SKILL_ZEILE,
 } from './vorlagen.mjs';
 
 const spiel = `# Projektart Spiel
@@ -157,4 +166,80 @@ test('Lauf überschreibt und ergänzt nur die freigegebenen Dateien', () => {
   assert.equal(read('CLAUDE.md'), '# alt\n\n# Prozess X\n');
   assert.equal(read('README.md'), '# X');
   assert.equal(read('GLOSSARY.md'), '# G alt');
+});
+
+test('Engine: Godot nur bei Spiel mit --engine godot, sonst keine', () => {
+  assert.equal(engineValue('spiel', 'godot'), 'Godot');
+  assert.equal(engineValue('spiel', undefined), 'keine');
+  assert.equal(engineValue('spiel', 'keine'), 'keine');
+  assert.equal(engineValue('anderes', undefined), 'keine');
+  assert.throws(() => engineValue('anderes', 'godot'), /nur bei Projektart Spiel/);
+  assert.throws(() => engineValue('spiel', 'unity'), /godot oder keine/);
+});
+
+test('Leere Platzhalterzeile fällt beim Rendern weg', () => {
+  assert.equal(render('a\n{{x}}\nb', { x: '' }), 'a\nb');
+  assert.equal(render('a\n{{x}}\nb', { x: 'y' }), 'a\ny\nb');
+});
+
+const paketVorlage = (src) => readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vorlagen', 'projekt', src), 'utf8');
+
+test('Vorlagen mit Engine Godot: Engine-Zeile und Skill-Zeile in CLAUDE.md', () => {
+  const values = { ...engineValues('Godot'), name: 'X', vision: 'V', repo: 'o/r', projektart: 'Spiel', nutzerbegriff: 'Spieler', assets: 'ja', bereiche: '' };
+  assert.match(render(paketVorlage('docs/agents/prozess.md'), values), /^- \*\*Engine:\*\* Godot$/m);
+  const claude = render(paketVorlage('CLAUDE.md'), values);
+  assert.ok(claude.includes(SKILL_ZEILE));
+  assert.doesNotMatch(claude, /\{\{/);
+});
+
+test('Vorlagen ohne Engine: keine und keine Skill-Zeile', () => {
+  const values = { ...engineValues('keine'), projektart: 'Anderes', nutzerbegriff: 'Nutzer', assets: 'nein', bereiche: '' };
+  assert.match(render(paketVorlage('docs/agents/prozess.md'), values), /^- \*\*Engine:\*\* keine$/m);
+  const claude = render(paketVorlage('CLAUDE.md'), values);
+  assert.ok(!claude.includes('godot-regeln'));
+  assert.doesNotMatch(claude, /\n\n\n/);
+});
+
+const prozessAlt = '# Prozess\n\n- **Projektart:** Spiel\n- **Nutzerbegriff:** Spieler\n- **Assets-Spalte:** ja\n\n## Bereiche\n';
+const claudeAlt = '# X\n\n## Arbeitsregeln\n\n- Regel eins.\n- Regel zwei.\n\n## Agent skills\n';
+
+test('Engine und Projektart aus prozess.md lesen', () => {
+  assert.equal(readEngine(prozessAlt), undefined);
+  assert.equal(readEngine(addEngineLine(prozessAlt, 'Godot')), 'Godot');
+  assert.equal(readProjektart(prozessAlt), 'Spiel');
+});
+
+test('Engine-Zeile kommt unter die Assets-Spalte, vorhandene bleibt', () => {
+  const neu = addEngineLine(prozessAlt, 'Godot');
+  assert.equal(neu, prozessAlt.replace('- **Assets-Spalte:** ja\n', '- **Assets-Spalte:** ja\n- **Engine:** Godot\n'));
+  assert.equal(addEngineLine(neu, 'keine'), neu);
+});
+
+test('Skill-Zeile kommt ans Ende der Arbeitsregeln, nur einmal', () => {
+  const neu = addSkillLine(claudeAlt);
+  assert.equal(neu, claudeAlt.replace('- Regel zwei.\n', `- Regel zwei.\n${SKILL_ZEILE}\n`));
+  assert.equal(addSkillLine(neu), neu);
+  assert.equal(addSkillLine('# Ohne Regeln\n'), `# Ohne Regeln\n\n${SKILL_ZEILE}\n`);
+});
+
+test('Nachtrag im bestehenden Projekt: nur Engine-Zeile und Skill-Zeile', () => {
+  assert.deepEqual(planNachtrag({ prozess: prozessAlt, claude: claudeAlt }, 'godot'), {
+    engine: 'Godot',
+    prozess: addEngineLine(prozessAlt, 'Godot'),
+    claude: addSkillLine(claudeAlt),
+  });
+  const ohne = planNachtrag({ prozess: prozessAlt, claude: claudeAlt }, undefined);
+  assert.equal(ohne.prozess, addEngineLine(prozessAlt, 'keine'));
+  assert.equal(ohne.claude, undefined);
+  const fertig = planNachtrag({ prozess: addEngineLine(prozessAlt, 'Godot'), claude: addSkillLine(claudeAlt) }, 'godot');
+  assert.deepEqual(fertig, { engine: 'Godot', prozess: undefined, claude: undefined });
+  assert.throws(() => planNachtrag({ prozess: prozessAlt.replace('Spiel', 'Anderes'), claude: claudeAlt }, 'godot'), /nur bei Projektart Spiel/);
+  assert.throws(() => planNachtrag({ prozess: addEngineLine(prozessAlt, 'keine'), claude: claudeAlt }, 'godot'), /steht schon/);
+});
+
+test('Nachtrag behält Windows-Zeilenenden', () => {
+  const crlf = (t) => t.replace(/\n/g, '\r\n');
+  assert.equal(addEngineLine(crlf(prozessAlt), 'Godot'), crlf(addEngineLine(prozessAlt, 'Godot')));
+  assert.equal(addSkillLine(crlf(claudeAlt)), crlf(addSkillLine(claudeAlt)));
+  assert.equal(addSkillLine(crlf('# Ohne Regeln\n')), crlf(`# Ohne Regeln\n\n${SKILL_ZEILE}\n`));
 });

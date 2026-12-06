@@ -4,9 +4,11 @@
 //   node vorlagen.mjs --repo <owner>/<repo> --name <Name> --vision <Text> --projektart spiel [--ja <Bereich> …]
 //                     [--ueberschreiben <Datei> …] [--ergaenzen <Datei> …] [--dir <Projektordner>] [--dry-run]
 //   node vorlagen.mjs … --projektart anderes --nutzerbegriff <Wort> --assets ja|nein --bereich <Bereich> […]
+//   node vorlagen.mjs [--engine godot|keine] [--dir <Projektordner>] [--dry-run]   (bestehendes Projekt)
 //
 // --projektart    Datei unter vorlagen/projektarten/ (ohne .md) oder „anderes“
 // --ja            Bereich der Projektart, dessen Frage („Nur wenn“) der Nutzer mit Ja beantwortet hat
+// --engine       godot oder keine (Standard), nur bei Projektart Spiel; bei godot kommt der Skill godot-regeln dazu
 // --nutzerbegriff, --assets, --bereich  nur bei „anderes“; --bereich wie bei board.mjs ("Name:FARBE:Wofür")
 // --ueberschreiben  vorhandene Datei (Pfad im Projekt, z. B. README.md) durch die Vorlage ersetzen;
 //                  nur nach Zustimmung des Nutzers
@@ -16,6 +18,10 @@
 //
 // Vorhandene Dateien bleiben unverändert und werden als „vorhanden“ gemeldet, außer sie stehen bei
 // --ueberschreiben oder --ergaenzen; nur in eine vorhandene .gitignore wird inbox/ immer ergänzt. Am Ende stehen die Argumente für board.mjs.
+//
+// Bestehendes Projekt (docs/agents/prozess.md ist da): Der Lauf ergänzt nur die fehlende Engine-Zeile in
+// prozess.md und bei Godot die Skill-Zeile in CLAUDE.md; sonst ändert er nichts. Dann sind nur --engine,
+// --dir und --dry-run erlaubt.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +37,8 @@ const FIXED = [
   { name: 'Spec', description: 'Spec-Issue mit seinen Tickets als Sub-Issues' },
   { name: 'Entscheidung', description: 'ADR, Recherche' },
 ];
+export const SKILL_ZEILE = '- Vor Arbeit am Godot-Client lade den Skill `godot-regeln`.';
+const PROZESS_MD = path.join('docs', 'agents', 'prozess.md');
 const INBOX_BLOCK = '# Ablage des Nutzers, siehe Skill prozess\ninbox/\n';
 
 const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
@@ -70,7 +78,73 @@ export function selectBereiche(bereiche, ja) {
   return bereiche.filter((b) => !b.frage || yes.has(b.name.toLowerCase()));
 }
 
-export const render = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (m, key) => (key in values ? values[key] : m));
+// Eine Zeile, die nur aus einem leeren Platzhalter besteht, fällt ganz weg.
+export const render = (text, values) => text
+  .replace(/^\{\{(\w+)\}\}\r?\n/gm, (m, key) => (values[key] === '' ? '' : m))
+  .replace(/\{\{(\w+)\}\}/g, (m, key) => (key in values ? values[key] : m));
+
+// Engine aus --engine: Godot nur bei Projektart Spiel, sonst keine.
+export function engineValue(projektart, engine) {
+  if (engine === undefined || engine === 'keine') return 'keine';
+  if (engine !== 'godot') throw new Error(`--engine erwartet godot oder keine, nicht „${engine}“`);
+  if (projektart.toLowerCase() !== 'spiel') throw new Error('--engine godot gibt es nur bei Projektart Spiel');
+  return 'Godot';
+}
+
+export const engineValues = (engine) => ({ engine, engineregeln: engine === 'Godot' ? SKILL_ZEILE : '' });
+
+const readValue = (md, label) => md.match(new RegExp(`^- \\*\\*${label}:\\*\\*\\s*(.+?)\\s*$`, 'm'))?.[1];
+export const readEngine = (prozess) => readValue(prozess, 'Engine');
+export const readProjektart = (prozess) => readValue(prozess, 'Projektart');
+
+const eolOf = (text) => (text.includes('\r\n') ? '\r\n' : '\n');
+
+// Engine-Zeile unter die letzte Kopfzeile (- **…:** …) vor dem ersten Abschnitt; eine vorhandene bleibt.
+export function addEngineLine(prozess, engine) {
+  if (readEngine(prozess) !== undefined) return prozess;
+  const eol = eolOf(prozess);
+  const lines = prozess.split(/\r?\n/);
+  const end = lines.findIndex((l, i) => i > 0 && l.startsWith('## '));
+  const head = end === -1 ? lines : lines.slice(0, end);
+  const last = head.findLastIndex((l) => /^- \*\*[^*]+:\*\*/.test(l));
+  if (last === -1) throw new Error('prozess.md: keine Zeile wie „- **Projektart:** …“ gefunden');
+  lines.splice(last + 1, 0, `- **Engine:** ${engine}`);
+  return lines.join(eol);
+}
+
+// Skill-Zeile ans Ende der Liste unter „## Arbeitsregeln“, ohne diese Liste ans Dateiende; nur einmal.
+export function addSkillLine(claude) {
+  if (claude.includes('`godot-regeln`')) return claude;
+  const eol = eolOf(claude);
+  const lines = claude.split(/\r?\n/);
+  const start = lines.findIndex((l) => /^## Arbeitsregeln\s*$/.test(l));
+  if (start !== -1) {
+    let end = lines.findIndex((l, i) => i > start && l.startsWith('## '));
+    if (end === -1) end = lines.length;
+    const last = lines.slice(0, end).findLastIndex((l, i) => i > start && l.startsWith('- '));
+    if (last !== -1) {
+      lines.splice(last + 1, 0, SKILL_ZEILE);
+      return lines.join(eol);
+    }
+  }
+  return `${claude.replace(/\s*$/, '')}${eol}${eol}${SKILL_ZEILE}${eol}`;
+}
+
+// Bestehendes Projekt: neue Texte nur für Dateien, die sich ändern (sonst undefined).
+export function planNachtrag({ prozess, claude }, engineArg) {
+  const vorhanden = readEngine(prozess);
+  const engine = engineValue(readProjektart(prozess) ?? '', engineArg);
+  if (vorhanden !== undefined && vorhanden !== engine) {
+    throw new Error(`In prozess.md steht schon Engine ${vorhanden}; ändere die Zeile von Hand, wenn sie nicht stimmt`);
+  }
+  const neuProzess = addEngineLine(prozess, engine);
+  const neuClaude = engine === 'Godot' && claude !== undefined ? addSkillLine(claude) : claude;
+  return {
+    engine,
+    prozess: neuProzess === prozess ? undefined : neuProzess,
+    claude: neuClaude === claude ? undefined : neuClaude,
+  };
+}
 
 // Dateien mit Punkt am Anfang liegen in der Vorlage ohne, damit Installationswerkzeuge sie nicht verschlucken.
 export function targetPath(rel) {
@@ -157,6 +231,7 @@ function parseArgs(argv) {
     else if (a === '--vision') opts.vision = next();
     else if (a === '--projektart') opts.projektart = next().toLowerCase();
     else if (a === '--ja') opts.ja.push(next());
+    else if (a === '--engine') opts.engineArg = next().toLowerCase();
     else if (a === '--nutzerbegriff') opts.nutzerbegriff = next();
     else if (a === '--assets') opts.assets = next();
     else if (a === '--bereich') opts.bereiche.push(parseBereich(next()));
@@ -164,6 +239,12 @@ function parseArgs(argv) {
     else if (a === '--ergaenzen') opts.ergaenzen.push(next());
     else if (a === '--dir') opts.dir = path.resolve(next());
     else throw new Error(`Unbekanntes Argument ${a}`);
+  }
+  if (existsSync(path.join(opts.dir, PROZESS_MD))) {
+    const extra = argv.filter((a) => a.startsWith('--') && !['--engine', '--dir', '--dry-run'].includes(a));
+    if (extra.length) throw new Error(`Das Projekt ist schon eingerichtet (docs/agents/prozess.md); erlaubt sind nur --engine, --dir und --dry-run, nicht ${extra.join(', ')}`);
+    opts.nachtrag = true;
+    return opts;
   }
   for (const k of ['repo', 'name', 'vision', 'projektart']) if (!opts[k]) throw new Error(`--${k} fehlt`);
   if (!/^[\w.-]+\/[\w.-]+$/.test(opts.repo)) throw new Error(`--repo erwartet <owner>/<repo>, nicht „${opts.repo}“`);
@@ -182,10 +263,34 @@ function parseArgs(argv) {
     opts.bereiche = selectBereiche(art.bereiche, opts.ja);
   }
   if (!['ja', 'nein'].includes(opts.assets)) throw new Error('--assets erwartet ja oder nein');
+  opts.engine = engineValue(opts.projektart, opts.engineArg);
   return opts;
 }
 
 const quote = (s) => (/^[\w./:-]+$/.test(s) ? s : `"${s.replace(/(["\\$`])/g, '\\$1')}"`);
+
+function nachtrag(opts) {
+  const read = (rel) => {
+    const p = path.join(opts.dir, rel);
+    return existsSync(p) ? readFileSync(p, 'utf8') : undefined;
+  };
+  const plan = planNachtrag({ prozess: read(PROZESS_MD), claude: read('CLAUDE.md') }, opts.engineArg);
+  const dry = opts.dryRun;
+  console.log(`${dry ? 'Trockenlauf' : 'Lauf'} in ${opts.dir} (Projekt schon eingerichtet, nur Engine ergänzen)`);
+  console.log(`- Engine ${plan.engine}`);
+  const files = [[PROZESS_MD, plan.prozess, 'Engine-Zeile'], ['CLAUDE.md', plan.claude, 'Skill-Zeile godot-regeln']];
+  for (const [rel, text, what] of files) {
+    const name = rel.split(path.sep).join('/');
+    if (text === undefined) console.log(`- ${name}: unverändert`);
+    else {
+      console.log(`- ${name}: ${what} ${dry ? 'würde ergänzt' : 'ergänzt'}`);
+      if (!dry) writeFileSync(path.join(opts.dir, rel), text);
+    }
+  }
+  if (plan.engine === 'Godot' && read('CLAUDE.md') === undefined) console.log('- CLAUDE.md fehlt: die Skill-Zeile konnte nicht ergänzt werden');
+  console.log('');
+  console.log('Weiter mit: node skills.mjs');
+}
 
 function main() {
   let opts;
@@ -195,6 +300,7 @@ function main() {
     console.error(e.message);
     process.exit(2);
   }
+  if (opts.nachtrag) return nachtrag(opts);
   const values = {
     name: opts.name,
     vision: opts.vision,
@@ -204,6 +310,7 @@ function main() {
     nutzerbegriff: opts.nutzerbegriff,
     assets: opts.assets,
     bereiche: bereicheTable(opts.bereiche),
+    ...engineValues(opts.engine),
   };
   const readExisting = (dest) => {
     const p = path.join(opts.dir, dest);
@@ -212,7 +319,7 @@ function main() {
   const plan = planFiles(listVorlagen(), readExisting, opts);
 
   console.log(`${opts.dryRun ? 'Trockenlauf' : 'Lauf'} in ${opts.dir}`);
-  console.log(`- Projektart ${opts.label}, Nutzerbegriff ${opts.nutzerbegriff}, Assets-Spalte ${opts.assets}`);
+  console.log(`- Projektart ${opts.label}, Nutzerbegriff ${opts.nutzerbegriff}, Assets-Spalte ${opts.assets}, Engine ${opts.engine}`);
   console.log(`- Bereiche: ${['Spec', 'Entscheidung', ...opts.bereiche.map((b) => b.name)].join(', ')}`);
   const dry = opts.dryRun;
   const verb = (f) => ({
