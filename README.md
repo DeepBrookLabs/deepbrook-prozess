@@ -90,6 +90,7 @@ Prüf danach mit `git status`, was sich geändert hat, und committe es. Ein Upda
 | `skills/prozess/` | Regeln für Board, Labels, Tickets und PRs |
 | `skills/spec-idee/`, `skills/spec/` | der Spec-Ablauf |
 | `skills/to-tickets/` | Spec in Tickets zerlegen |
+| `skills/godot-regeln/` | Engine-Regeln für Godot-Clients: Pflichtpunkte und Prüfliste für den PR |
 | `GLOSSARY.md` | Begriffe des Prozesses |
 
 Dazu installiert das Setup ausgewählte Skills von [mattpocock/skills](https://github.com/mattpocock/skills), zum Beispiel `grilling`, `tdd`, `pr` und `code-review` (Liste in `skills/projekt-anlegen/scripts/skills.json`).
