@@ -54,6 +54,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 - **Label**: `ready-for-agent` (Claude can build it without the user) or `ready-for-human` (needs the user: artwork, a decision, a device test, access)
+- **Asset tickets** (an image or graphic the user generates): build the issue body as the section **Asset-Issues** in the `prozess` skill prescribes (briefing table, copy-ready English prompt, reference images, done-when checklist)
 
 Ask the user:
 
