@@ -11,7 +11,9 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 
 | Ereignis | Spalte |
 |---|---|
-| Spec-Issue (Bereich Spec), ganzes Leben bis zur Abnahme | Specs |
+| Spec-Issue (Bereich Spec), solange es offene oder noch keine Sub-Issues hat | Specs |
+| Spec-Issue, alle Sub-Issues geschlossen, Abnahme ausstehend | Review |
+| Spec-Issue in Review, bei der Abnahme durchgefallenes AK als neues Sub-Issue angelegt | Specs |
 | Spec-Issue, alle AK erfüllt und vom Nutzer abgenommen | Erledigt |
 | Issue angelegt, noch nicht bereit oder mit offenem Blocker | Backlog |
 | Asset-Issue (Bild oder Grafik, die der Nutzer erzeugt), nur mit Assets-Spalte | Assets, bis es geschlossen ist |
@@ -22,7 +24,7 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 | PR gemergt oder Issue geschlossen | Erledigt |
 
 - **Neue Issues** legst du selbst aufs Board und setzt sofort Status und Bereich; eine Auto-Add-Automatik gibt es nicht. Der Bereich ist der Schwerpunkt des Tickets; ein vertikaler Schnitt über mehrere Schichten bekommt die Schicht mit der meisten Arbeit.
-- **Nach dem Schließen** prüfen: Das Issue liegt in Erledigt (die Automatiken „Item closed“ und „Pull request merged“ setzen es meist; sonst selbst), und jedes Ticket, das es blockiert hat, rückt nach Bereit, wenn es keinen offenen Blocker mehr hat und ein `ready-for-*`-Label trägt.
+- **Nach dem Schließen** prüfen: Das Issue liegt in Erledigt (die Automatiken „Item closed“ und „Pull request merged“ setzen es meist; sonst selbst), und jedes Ticket, das es blockiert hat, rückt nach Bereit, wenn es keinen offenen Blocker mehr hat und ein `ready-for-*`-Label trägt. War es das letzte offene Sub-Issue einer Spec, kommt deren Karte nach Review: Sie wartet jetzt auf die Abnahme durch den Nutzer.
 - Eine Karte nach Erledigt zu ziehen schließt das Issue nicht.
 - **Spec-PRs** gehören zu keinem Ticket. Leg den PR selbst aufs Board (`gh project item-add <board> --owner <owner> --url <pr-url>`), Bereich Spec, Spalte Review, damit der Nutzer sieht, dass er auf seinen Merge wartet; nach dem Merge setzt die Automatik ihn auf Erledigt. Im Text steht `Refs #<nr>` statt `Closes`, sonst schließt der Merge das Spec-Issue.
 
@@ -50,7 +52,7 @@ Steht ein Wert noch nicht fest, trag einen vorläufigen ein, kennzeichne ihn und
 1. Ticket beginnen nach dem Ablauf von `/ticket #<nr>` ([../ticket/SKILL.md](../ticket/SKILL.md)): Issue mit Spec und Blockern lesen, Repo-Zustand prüfen, Branch anlegen, Karte auf In Arbeit. Das gilt auch, wenn der Nutzer das Ticket mit einem freien Satz beginnt.
 2. Umsetzen, wo möglich testgetrieben (Skill `tdd`).
 3. Nennt `prozess.md` eine **Engine**, geh vor dem PR die Prüfliste ihrer **Engine-Regeln** (Skill `<engine>-regeln`, z. B. `godot-regeln`) an der Änderung durch und hak sie im PR-Text ab. Jeder Punkt ist erfüllt, nicht betroffen oder eine Ausnahme mit einem Satz Begründung; ein verletzter Punkt ohne Begründung bleibt offen, und der PR ist nicht fertig.
-4. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Schließt der PR das letzte offene Sub-Issue einer Spec, setzt er auch ihre Stand-Zeile und ihren Eintrag in `docs/specs/README.md` auf „umgesetzt, Abnahme ausstehend“; die Abnahme macht `/spec`.
+4. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Schließt der PR das letzte offene Sub-Issue einer Spec, setzt er auch ihre Stand-Zeile und ihren Eintrag in `docs/specs/README.md` auf „umgesetzt, Abnahme ausstehend“, und mit dem Merge kommt die Spec-Karte nach Review (Nachlauf, „Nach dem Schließen“); die Abnahme macht `/spec`.
    Im selben Schritt jedes erfüllte AK im Issue-Text auf `- [x]` setzen, damit GitHub und Oberflächen, die den Fortschritt dort lesen, ihn zeigen: Text holen (`gh issue view <nr> --json body --jq .body > <datei>`), die Kästchen der erfüllten AK setzen, zurückschreiben (`gh issue edit <nr> --body-file <datei>`); die Datei liegt außerhalb des Repos. Prüfungen von Hand (Gerätetest, Sichtprüfung) bleiben offen, bis der Nutzer sie bestätigt; dann hakst du sie genauso ab.
 5. Vor jedem weiteren Push auf den Branch `gh pr view <nr> --json state` prüfen. Ist der PR schon gemergt, biete einen Folge-PR vom selben Branch an. Mergen nur, wenn der Nutzer genau diesen PR freigibt.
 6. Nach dem Merge: Nachlauf wie unter „Nach dem Schließen“, dann dem Nutzer `/clear` vorschlagen und das nächste startbare Ticket nennen.
