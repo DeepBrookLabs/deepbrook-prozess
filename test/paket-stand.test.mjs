@@ -43,3 +43,21 @@ test('Skill-Name ist Präfix eines anderen: kein Fehltreffer', () => {
   const p = [{ number: 5, title: 'spec-idee', mergeCommit: 'm4', files: ['skills/spec-idee/SKILL.md'] }];
   assert.deepEqual(findMissing({ spec: 'm3' }, history, p), []);
 });
+
+test('Aufruf über Junction oder Symlink führt das Skript aus', async () => {
+  const { mkdtempSync, symlinkSync, rmSync } = await import('node:fs');
+  const { execFileSync } = await import('node:child_process');
+  const { tmpdir } = await import('node:os');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'spec');
+  const tmp = mkdtempSync(join(tmpdir(), 'paket-stand-'));
+  try {
+    const link = join(tmp, 'spec');
+    symlinkSync(skillDir, link, 'junction');
+    const out = execFileSync(process.execPath, [join(link, 'paket-stand.mjs'), join(tmp, 'fehlt.json')], { encoding: 'utf8' });
+    assert.match(out, /nicht lesbar/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});

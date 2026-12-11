@@ -1,9 +1,9 @@
 // Meldet Paket-Skills des Projekts, die hinter main des Pakets liegen.
 // Aufruf im Projekt-Root: node <Skill-Ordner>/paket-stand.mjs [skills-lock.json]
 // Ein GraphQL-Aufruf; Fehler ergeben eine Hinweiszeile, Exit-Code immer 0.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const PACKAGE = 'DeepBrookLabs/deepbrook-prozess';
 
@@ -84,4 +84,5 @@ function main() {
   console.log('Vorschlag: npx skills update, als eigener kleiner PR.');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
+// Pfade aufgelöst vergleichen: .claude/skills/ ist oft eine Junction auf .agents/skills/.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) main();
