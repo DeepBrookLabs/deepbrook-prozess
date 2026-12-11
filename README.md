@@ -76,7 +76,7 @@ Ist ein Projekt schon eingerichtet, ergänzt ein erneuter Aufruf von `/projekt-a
 
 ## Skills aktuell halten
 
-Das Setup legt die Skills im Projekt unter `.claude/skills/` ab; welcher Stand installiert ist, steht in `skills-lock.json`. Neue Versionen der Prozess-Skills holst du im Projektordner mit:
+Das Setup legt die Skills im Projekt unter `.claude/skills/` ab; welcher Stand installiert ist, steht in `skills-lock.json`. Ob neue Versionen vorliegen, meldet `/spec #<nr>` zu Beginn mit den fehlenden Paket-PRs. Neue Versionen der Prozess-Skills holst du im Projektordner mit:
 
 ```sh
 npx skills update
@@ -95,6 +95,7 @@ Prüf danach mit `git status`, was sich geändert hat, und committe es. Ein Upda
 | `skills/ticket/` | ein Ticket nach festem Ablauf beginnen |
 | `skills/godot-regeln/` | Engine-Regeln für Godot-Clients: Pflichtpunkte und Prüfliste für den PR |
 | `GLOSSARY.md` | Begriffe des Prozesses |
+| `test/` | Tests für die Skripte der Skills (`node --test test/*.test.mjs`) |
 
 Dazu installiert das Setup ausgewählte Skills von [mattpocock/skills](https://github.com/mattpocock/skills), zum Beispiel `grilling`, `tdd`, `pr` und `code-review` (Liste in `skills/projekt-anlegen/scripts/skills.json`).
 

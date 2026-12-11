@@ -11,7 +11,9 @@ Führt ein **Spec-Issue** (Parent-Issue einer Spec, Bereich Spec) von der Idee b
 
 Ohne Argument: **Übersicht.** Liste jedes offene Spec-Issue (Karten in Specs und Spec-Issues in Review) mit Nummer, Titel, Phase und dem nächsten Befehl. Schreib nichts.
 
-Mit `#<nr>` lies Labels, Sub-Issues (`subIssuesSummary`) und Status des Issues und wähle die Phase:
+Mit `#<nr>` prüf zuerst den **Paket-Stand**: `node <Ordner dieses Skills>/paket-stand.mjs` im Projekt-Root (ein API-Aufruf). Meldet es veraltete Paket-Skills, gib dem Nutzer die Zeilen mit den fehlenden Paket-PRs weiter und schlag `npx skills update` als eigenen kleinen PR nach dieser Phase vor; die Phase läuft ohne Unterbrechung weiter.
+
+Dann lies Labels, Sub-Issues (`subIssuesSummary`) und Status des Issues und wähle die Phase:
 
 | Zustand | Phase |
 |---|---|
