@@ -40,9 +40,10 @@ Fertig, wenn der PR offen ist, auf dem Board in Review liegt und das Issue `read
 ## Slicen
 
 1. Prüf, dass die Spec auf `main` liegt; sonst zuerst den PR mergen lassen.
-2. Ruf den Skill `to-tickets` mit dem Spec-Pfad auf. Die Tickets werden Sub-Issues dieses Issues. Schneide so, dass Logik, die sich ohne Oberfläche testen lässt, ein eigenes Ticket vor ihrer Darstellung bekommt; die Darstellung hängt dann als Blocker daran. Zeig dem Nutzer den Zuschnitt mit dem Label je Ticket (`ready-for-agent` oder `ready-for-human`), bevor du die Tickets anlegst.
-3. Leg jedes Ticket aufs Board und setz Status und Bereich nach dem Skill `prozess` und den Bereichen in `docs/agents/prozess.md`.
-4. Ersetze das Label `ready-to-slice` durch `sliced`.
+2. Prüf, was der Spec-PR schon erledigt hat: `gh pr list --state merged --search "Refs #<nr> in:body" --json number,body,files --jq '.[] | select(.body | test("Refs #<nr>\\b")) | {number, files: [.files[].path]}'`. Jede Datei außer der Spec, ihren Unterlagen und `docs/specs/README.md` ist dort schon geändert (z. B. eine andere Spec, die angepasst wurde). Lies diese Änderungen und gib sie `to-tickets` als erledigt mit: Sie werden kein AK und kein Ticket.
+3. Ruf den Skill `to-tickets` mit dem Spec-Pfad auf. Die Tickets werden Sub-Issues dieses Issues. Schneide so, dass Logik, die sich ohne Oberfläche testen lässt, ein eigenes Ticket vor ihrer Darstellung bekommt; die Darstellung hängt dann als Blocker daran. Zeig dem Nutzer den Zuschnitt mit dem Label je Ticket (`ready-for-agent` oder `ready-for-human`), bevor du die Tickets anlegst.
+4. Leg jedes Ticket aufs Board und setz Status und Bereich nach dem Skill `prozess` und den Bereichen in `docs/agents/prozess.md`.
+5. Ersetze das Label `ready-to-slice` durch `sliced`.
 
 Fertig, wenn jedes Sub-Issue auf dem Board Status und Bereich hat und das Issue `sliced` trägt. Nenn das erste Ticket in Bereit.
 
