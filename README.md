@@ -72,17 +72,19 @@ Jeder Schritt läuft zuerst als Trockenlauf, du siehst also vorher, was passiert
 
 Danach startest du Claude Code neu, damit es die Skills lädt, und hältst die erste Idee mit `/spec-idee` fest.
 
-Ist ein Projekt schon eingerichtet, ergänzt ein erneuter Aufruf von `/projekt-anlegen` nur, was neu im Setup ist (die Engine-Frage), und lässt alles andere stehen.
+Ist ein Projekt schon eingerichtet, ergänzt ein erneuter Aufruf von `/projekt-anlegen` nur, was neu im Setup ist (die Engine-Frage und die Ablage der Skills als Kopie), und lässt alles andere stehen.
 
 ## Skills aktuell halten
 
-Das Setup legt die Skills im Projekt unter `.claude/skills/` ab; welcher Stand installiert ist, steht in `skills-lock.json`. Ob neue Versionen vorliegen, meldet `/spec #<nr>` zu Beginn mit den fehlenden Paket-PRs. Neue Versionen der Prozess-Skills holst du im Projektordner mit:
+Das Setup legt jeden Skill als Kopie unter `.claude/skills/` ab (`npx skills add … -a claude-code --copy`); welcher Stand installiert ist, steht in `skills-lock.json`, mit `"installMode": "copy"` bei jedem Skill. Ob neue Versionen vorliegen, meldet `/spec #<nr>` zu Beginn mit den fehlenden Paket-PRs. Neue Versionen der Prozess-Skills holst du im Projektordner mit:
 
 ```sh
 npx skills update
 ```
 
-Prüf danach mit `git status`, was sich geändert hat, und committe es. Ein Update kann die Skills nach `.agents/skills/` verschieben; `.claude/skills/` verweist dann nur noch darauf (unter Windows als Verknüpfung, eine sogenannte Junction). **`.agents/` gehört dann mit ins Repo und darf nicht gelöscht werden**, sonst fehlen die Skills.
+Prüf danach mit `git status`, was sich geändert hat, und committe es. Das Update legt zusätzlich eine zweite Kopie unter `.agents/skills/` an; `.agents/` steht in der `.gitignore` und kommt nicht ins Repo. Im Repo gilt nur `.claude/skills/`.
+
+Ohne `"installMode": "copy"` macht ein Update aus `.claude/skills/<skill>` eine Verlinkung auf `.agents/skills/` (unter Windows eine Junction), und der Branch-Wechsel scheitert dann mit „unable to create file .claude/skills/…“. Ältere Projekte stellt ein erneuter Aufruf von `/projekt-anlegen` im Projekt um: Er erkennt die alte Ablage und schlägt die Umstellung vor.
 
 ## Was im Paket steckt
 

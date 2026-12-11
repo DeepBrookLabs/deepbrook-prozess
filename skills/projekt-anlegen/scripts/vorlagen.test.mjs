@@ -13,6 +13,7 @@ import {
   targetPath,
   planFiles,
   mergeGitignore,
+  missingGitignore,
   bereicheTable,
   boardArgs,
   applyPlan,
@@ -89,15 +90,29 @@ test('Dateiplan: vorhandene Dateien bleiben, .gitignore wird ergänzt', () => {
   ]);
 });
 
-test('Dateiplan: .gitignore mit inbox/ bleibt', () => {
-  const plan = planFiles(['gitignore'], () => 'inbox/\n');
-  assert.equal(plan[0].action, 'vorhanden');
+test('Dateiplan: .gitignore mit inbox/ und .agents/ bleibt, ohne .agents/ wird sie ergänzt', () => {
+  assert.equal(planFiles(['gitignore'], () => 'inbox/\n.agents/\n')[0].action, 'vorhanden');
+  assert.equal(planFiles(['gitignore'], () => 'inbox/\n')[0].action, 'ergänzen');
 });
 
-test('.gitignore ergänzen hängt inbox/ an', () => {
-  assert.equal(mergeGitignore('node_modules/'), 'node_modules/\n\n# Ablage des Nutzers, siehe Skill prozess\ninbox/\n');
-  assert.equal(mergeGitignore('a\ninbox/\n'), 'a\ninbox/\n');
-  assert.equal(mergeGitignore('a\n/inbox\n'), 'a\n/inbox\n');
+const INBOX = '# Ablage des Nutzers, siehe Skill prozess\ninbox/\n';
+const AGENTS = '# Zweite Kopie der Skills von `npx skills update`; im Repo gilt .claude/skills/\n.agents/\n';
+
+test('.gitignore ergänzen hängt inbox/ und .agents/ an, was fehlt', () => {
+  assert.equal(mergeGitignore('node_modules/'), `node_modules/\n\n${INBOX}\n${AGENTS}`);
+  assert.equal(mergeGitignore('a\ninbox/\n'), `a\ninbox/\n\n${AGENTS}`);
+  assert.equal(mergeGitignore('a\n/inbox\n.agents\n'), 'a\n/inbox\n.agents\n');
+  assert.equal(mergeGitignore('a\n/.agents/\n'), `a\n/.agents/\n\n${INBOX}`);
+});
+
+test('missingGitignore nennt die fehlenden Einträge', () => {
+  assert.deepEqual(missingGitignore('x\n'), ['inbox/', '.agents/']);
+  assert.deepEqual(missingGitignore('inbox/\r\n.agents/\r\n'), []);
+});
+
+test('Vorlage .gitignore enthält inbox/ und .agents/', () => {
+  const vorlage = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'vorlagen', 'projekt', 'gitignore'), 'utf8');
+  assert.deepEqual(missingGitignore(vorlage), []);
 });
 
 test('Bereiche-Tabelle beginnt mit Spec und Entscheidung', () => {

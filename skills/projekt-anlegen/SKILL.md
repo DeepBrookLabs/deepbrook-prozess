@@ -88,7 +88,7 @@ Das Skript kopiert das Vorlage-Board, verknüpft es mit dem Repo, setzt Spalten 
 node <skill>/scripts/skills.mjs --dry-run
 ```
 
-Installiert die Skills nach `.claude/skills/` und schreibt `skills-lock.json`. Die Engine liest das Skript aus `docs/agents/prozess.md`; bei Godot kommt `godot-regeln` dazu. Skills, die `skills-lock.json` schon nennt, installiert es nicht erneut.
+Installiert die Skills als Kopie nach `.claude/skills/` (`--copy`) und schreibt `skills-lock.json`. Die Engine liest das Skript aus `docs/agents/prozess.md`; bei Godot kommt `godot-regeln` dazu. Skills, die `skills-lock.json` schon nennt, installiert es nicht erneut; stehen sie dort noch nicht als Kopie, stellt es sie um (siehe „Skills auf Kopie umstellen“).
 
 ## 8. Abschluss
 
@@ -98,9 +98,11 @@ Installiert die Skills nach `.claude/skills/` und schreibt `skills-lock.json`. D
 
 ## Bestehendes Projekt
 
-Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine. Sonst ändert er nichts. Soll das Board ein neues Bereich-Set bekommen, gilt stattdessen „Bereiche umziehen“.
+Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine und die Ablage der Skills als Kopie. Sonst ändert er nichts. Soll das Board ein neues Bereich-Set bekommen, gilt stattdessen „Bereiche umziehen“.
 
-1. Lies `docs/agents/prozess.md`. Steht dort schon eine Zeile `- **Engine:** …`, ist nichts zu tun; sag das dem Nutzer und hör auf.
+Prüf zuerst die Ablage: Fehlt in `skills-lock.json` bei einem Skill `"installMode": "copy"` oder nennt `git ls-files .agents` etwas, schlag dem Nutzer „Skills auf Kopie umstellen“ vor und führ es nach seinem Ja aus, bevor du mit der Engine weitermachst.
+
+1. Lies `docs/agents/prozess.md`. Steht dort schon eine Zeile `- **Engine:** …`, ist für die Engine nichts zu tun; sag das dem Nutzer und hör auf.
 2. Bei Projektart Spiel stell die Engine-Frage wie in Schritt 2 (mit Vorschlag Godot bei vorhandener `project.godot`). Bei Projektart Anderes fragst du nicht.
 3. Leg einen Branch an (Skill `prozess`, „Ticket umsetzen“).
 4. Vorlagen-Skript nur mit der Engine, erst trocken:
@@ -110,6 +112,16 @@ Ein erneuter Lauf ergänzt nur, was seit dem Setup dazugekommen ist: die Engine.
    Es ergänzt die Zeile Engine in `prozess.md` und bei Godot die Zeile zu `godot-regeln` unter „Arbeitsregeln“ in `CLAUDE.md`. Andere Argumente lehnt es hier ab.
 5. `node <skill>/scripts/skills.mjs --dry-run`: Es installiert nur fehlende Skills, also bei Godot `godot-regeln`.
 6. Commit „Engine im Setup ergänzt“, PR öffnen und dem Nutzer zum Mergen geben. Danach Claude Code neu starten, damit der neue Skill geladen wird.
+
+## Skills auf Kopie umstellen
+
+Für Projekte, deren Skills noch auf `.agents/skills/` verlinkt sind (Junctions unter `.claude/skills/`, `.agents/` im Repo), oder wenn ein Branch-Wechsel unter Windows „unable to create file .claude/skills/…“ meldet. Danach liegt jeder Skill einmal im Repo, unter `.claude/skills/`.
+
+1. Leg einen Branch an (Skill `prozess`, „Ticket umsetzen“).
+2. `node <skill>/scripts/skills.mjs --dry-run`, dann ohne `--dry-run`. Es setzt in `skills-lock.json` bei jedem Skill `"installMode": "copy"` und stellt alle mit `npx skills install --force` auf demselben Stand als Kopie wieder her.
+3. `.agents/` in die `.gitignore` (Block wie in der Vorlage) und, falls `git ls-files .agents` etwas nennt, `git rm -r --cached --quiet .agents`. Der Ordner bleibt lokal liegen; `npx skills update` legt dort eine zweite Kopie ab.
+4. Prüf: `git ls-files .agents` ist leer, unter `.claude/skills/` liegt keine Verlinkung mehr (Windows: `cmd /c dir .claude\skills` zeigt kein `<JUNCTION>`).
+5. Commit „Skills als Kopie“, PR öffnen und dem Nutzer zum Mergen geben. Nach dem Merge prüft ein Wechsel auf `main` und zurück, dass Git keine Fehler mehr meldet.
 
 ## Bereiche umziehen
 

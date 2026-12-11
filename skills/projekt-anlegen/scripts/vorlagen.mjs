@@ -17,7 +17,7 @@
 // --dry-run       gibt nur aus, was passieren würde, und ändert nichts
 //
 // Vorhandene Dateien bleiben unverändert und werden als „vorhanden“ gemeldet, außer sie stehen bei
-// --ueberschreiben oder --ergaenzen; nur in eine vorhandene .gitignore wird inbox/ immer ergänzt. Am Ende stehen die Argumente für board.mjs.
+// --ueberschreiben oder --ergaenzen; nur in eine vorhandene .gitignore werden inbox/ und .agents/ immer ergänzt. Am Ende stehen die Argumente für board.mjs.
 //
 // Bestehendes Projekt (docs/agents/prozess.md ist da): Der Lauf ergänzt nur die fehlende Engine-Zeile in
 // prozess.md und bei Godot die Skill-Zeile in CLAUDE.md; sonst ändert er nichts. Dann sind nur --engine,
@@ -40,7 +40,12 @@ const FIXED = [
 ];
 export const SKILL_ZEILE = '- Vor Arbeit am Godot-Client lade den Skill `godot-regeln`.';
 const PROZESS_MD = path.join('docs', 'agents', 'prozess.md');
-const INBOX_BLOCK = '# Ablage des Nutzers, siehe Skill prozess\ninbox/\n';
+// Einträge, die jede .gitignore braucht, mit ihrem Block zum Anhängen. `npx skills update` legt neben
+// .claude/skills/ eine zweite Kopie unter .agents/ an; sie bleibt lokal, damit jeder Skill einmal im Repo liegt.
+const GITIGNORE = [
+  { entry: 'inbox/', block: '# Ablage des Nutzers, siehe Skill prozess\ninbox/\n' },
+  { entry: '.agents/', block: '# Zweite Kopie der Skills von `npx skills update`; im Repo gilt .claude/skills/\n.agents/\n' },
+];
 
 const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
 
@@ -161,11 +166,19 @@ export function listVorlagen(dir = PROJEKT, prefix = '') {
   }).sort();
 }
 
-const hasInbox = (text) => text.split(/\r?\n/).some((l) => /^\/?inbox\/?$/.test(l.trim()));
+const ignores = (text, entry) => {
+  const name = entry.replace(/\/$/, '');
+  return text.split(/\r?\n/).some((l) => l.trim().replace(/^\//, '').replace(/\/$/, '') === name);
+};
+
+export function missingGitignore(text) {
+  return GITIGNORE.filter((g) => !ignores(text, g.entry)).map((g) => g.entry);
+}
 
 export function mergeGitignore(text) {
-  if (hasInbox(text)) return text;
-  return `${text.replace(/\s*$/, '')}\n\n${INBOX_BLOCK}`;
+  const missing = GITIGNORE.filter((g) => !ignores(text, g.entry));
+  if (!missing.length) return text;
+  return `${text.replace(/\s*$/, '')}\n\n${missing.map((g) => g.block).join('\n')}`;
 }
 
 // readExisting(dest) liefert den Inhalt einer vorhandenen Datei oder undefined.
@@ -183,7 +196,7 @@ export function planFiles(files, readExisting, { ueberschreiben = [], ergaenzen 
     let action = existing === undefined ? 'anlegen' : 'vorhanden';
     if (over.has(key)) action = 'überschreiben';
     else if (add.has(key)) action = 'ergänzen';
-    else if (src === 'gitignore' && existing !== undefined && !hasInbox(existing)) action = 'ergänzen';
+    else if (src === 'gitignore' && existing !== undefined && missingGitignore(existing).length) action = 'ergänzen';
     return { src, dest, action };
   });
   const known = new Set(plan.map((f) => f.dest.split(path.sep).join('/')));
@@ -325,7 +338,7 @@ function main() {
   const dry = opts.dryRun;
   const verb = (f) => ({
     anlegen: dry ? 'würde anlegen' : 'angelegt',
-    ergänzen: f.src === 'gitignore' ? (dry ? 'würde inbox/ ergänzen' : 'inbox/ ergänzt') : (dry ? 'würde Vorlage unten anhängen' : 'Vorlage unten angehängt'),
+    ergänzen: f.src === 'gitignore' ? `${missingGitignore(readExisting(f.dest) ?? '').join(' und ')} ${dry ? 'würde ergänzt' : 'ergänzt'}` : (dry ? 'würde Vorlage unten anhängen' : 'Vorlage unten angehängt'),
     überschreiben: dry ? 'würde durch die Vorlage ersetzen' : 'durch die Vorlage ersetzt',
     vorhanden: 'vorhanden, unverändert',
   })[f.action];

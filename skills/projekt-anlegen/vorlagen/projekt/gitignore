@@ -1,6 +1,9 @@
 # Ablage des Nutzers, siehe Skill prozess
 inbox/
 
+# Zweite Kopie der Skills von `npx skills update`; im Repo gilt .claude/skills/
+.agents/
+
 # Secrets und lokale Einstellungen
 .env
 .env.*
