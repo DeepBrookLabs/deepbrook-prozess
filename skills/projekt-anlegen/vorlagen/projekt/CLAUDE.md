@@ -7,7 +7,7 @@ Vision: [docs/DESIGN.md](docs/DESIGN.md). Entscheidungen: [docs/adr/](docs/adr/)
 ## Arbeitsregeln
 
 - Der Entwicklungsprozess (Board, Labels, Tickets, PRs, Inbox) steht im Skill `prozess`; lade ihn, bevor du ein Ticket beginnst, ein Issue anlegst oder eine Board-Karte verschiebst. Die Werte dieses Projekts stehen in `docs/agents/`.
-- Spec-Driven Development: Verhalten ändert sich zuerst in `docs/specs/`, dann im Code. Neue Ideen per `/spec-idee`, weiter per `/spec #<nr>`; die Slash-Befehle startet der Nutzer, schlag ihm den nächsten vor, sobald ein Schritt fertig ist.
+- Spec-Driven Development: Verhalten ändert sich zuerst in `docs/specs/`, dann im Code. Neue Ideen per `/spec-idee`, weiter per `/spec #<nr>`, Tickets per `/ticket #<nr>`; die Slash-Befehle startet der Nutzer, schlag ihm den nächsten vor, sobald ein Schritt fertig ist.
 - Mit dem Nutzer auf Deutsch kommunizieren; Code-Bezeichner auf Englisch (siehe Glossar).
 - Dateien des Nutzers liegen in `inbox/` (git-ignoriert); was in eine Spec oder ein Ticket eingeht, kommt an seinen festen Ort im Repo.
 {{engineregeln}}
