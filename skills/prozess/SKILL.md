@@ -33,6 +33,18 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 - Phasen eines Spec-Issues: `ready-to-grill` (Spec-Idee), `ready-to-slice` (Spec liegt in `docs/specs/`), `sliced` (Tickets angelegt, Phase Stand bis Abnahme); den Fortschritt zeigen die Sub-Issues. Den Ablauf führen `/spec-idee` und `/spec`. Eine Board-Ansicht, nach Labels absteigend sortiert, ordnet die Spalte Specs in Phasenfolge (`sliced` oben).
 - Die übrigen Labels (`needs-triage`, `needs-info`, `wontfix`) übersetzt `docs/agents/triage-labels.md`.
 
+## Asset-Issues
+
+Ein Asset-Issue beschreibt ein Bild oder eine Grafik so, dass der Nutzer es ohne Rückfrage erzeugen kann:
+
+- **Titel** `Asset: <was>`, Label `ready-for-human`, Spalte Assets (siehe oben).
+- **Briefing-Tabelle:** Zielpfad im Repo, Größe und Seitenverhältnis, Safe Zone (was nicht beschnitten oder überdeckt werden darf), Inhalt, Verbote (z. B. kein Text, keine Logos).
+- **Prompt:** kopierfertig und auf Englisch für das Bildmodell, in einem `text`-Codeblock.
+- **Referenzbilder** zum Anhängen, als Links auf ihre Dateien im Repo.
+- **Checkliste „Erledigt, wenn“**, an der das Ergebnis geprüft wird.
+
+Steht ein Wert noch nicht fest, trag einen vorläufigen ein, kennzeichne ihn und nenn das Ticket, das ihn festlegt. Passt ein erzeugtes Bild nicht, kommentiere, was fehlt, mit einem geschärften Prompt. Bereich, Ablageordner und weitere Schritte nach der Abgabe regeln die Projektregeln in `prozess.md`.
+
 ## Ticket umsetzen
 
 1. Branch anlegen, Karte auf In Arbeit.
