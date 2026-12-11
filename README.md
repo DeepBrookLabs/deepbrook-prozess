@@ -99,6 +99,19 @@ Prüf danach mit `git status`, was sich geändert hat, und committe es. Ein Upda
 
 Dazu installiert das Setup ausgewählte Skills von [mattpocock/skills](https://github.com/mattpocock/skills), zum Beispiel `grilling`, `tdd`, `pr` und `code-review` (Liste in `skills/projekt-anlegen/scripts/skills.json`).
 
+## Werkzeuge, die Regeln nachbilden
+
+Einige Werkzeuge lesen die Regeln des Pakets nicht, sondern rechnen sie selbst nach. Ändert ein PR eine der genannten Regeln, weicht das Werkzeug ab, bis es nachgezogen ist. Leg deshalb im Repo des Werkzeugs ein Issue an und verlinke es im PR; die PR-Vorlage erinnert daran.
+
+| Werkzeug | Datei | Nachgebildete Regeln |
+|---|---|---|
+| DeepBrook Labs Workspace, `DeepBrookLabs/deepbrook-workspace` (privat) | `server/board/processRules.ts` | `skills/prozess/SKILL.md`: „Board-Lebenszyklus“ (Spalte je Ereignis, Abweichungen davon), „Labels“ (`ready-for-*`, `needs-info`, Spec-Phasen), „Asset-Issues“ (Assets-Spalte) |
+| | `server/board/unblockedTickets.ts` | `skills/prozess/SKILL.md`: „Board-Lebenszyklus“, Absatz „Nach dem Schließen“ (nachrückende Tickets) |
+| | `server/config/projectConfig.ts` | `skills/prozess/projektkonfiguration.md`: Format der Projektwerte in `issue-tracker.md` und von `prozess.md` (Spalten-, Feld- und Bereichsnamen, Projektart) |
+| | `server/board/specReader.ts` | `skills/spec/SKILL.md`: Spec-Issue verlinkt seine Spec-Datei unter `docs/specs/` |
+
+Kommt ein Werkzeug dazu oder bildet es weitere Regeln nach, ergänze die Tabelle.
+
 ## Lizenz
 
 [MIT](LICENSE), Copyright (c) 2026 Markus Schwinn.
