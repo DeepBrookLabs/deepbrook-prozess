@@ -1,15 +1,15 @@
 ---
 name: spec
-description: Eine Spec durch ihren Lebenszyklus führen – erkennt die Phase am Spec-Issue (grillen, slicen, Stand, Abnahme); ohne Argument Übersicht der Spalte Specs.
+description: Eine Spec durch ihren Lebenszyklus führen – erkennt die Phase am Spec-Issue (grillen, slicen, Stand, Abnahme); ohne Argument Übersicht der offenen Spec-Issues.
 argument-hint: "[#Spec-Issue]"
 disable-model-invocation: true
 ---
 
-Führt ein **Spec-Issue** (Parent-Issue einer Spec, Bereich Spec) von der Idee bis zur Abnahme. Die Karte bleibt dabei in der Spalte Specs; die Phase zeigt das Label. Lade zuerst den Skill `prozess`: Er ist die Quelle für Board-Lebenszyklus und Labels; Repo, Board- und Feld-IDs stehen in der Projektkonfiguration unter `docs/agents/`.
+Führt ein **Spec-Issue** (Parent-Issue einer Spec, Bereich Spec) von der Idee bis zur Abnahme. Die Karte liegt dabei in der Spalte Specs, bis alle Sub-Issues zu sind, dann bis zur Abnahme in Review; die Phase zeigt das Label. Lade zuerst den Skill `prozess`: Er ist die Quelle für Board-Lebenszyklus und Labels; Repo, Board- und Feld-IDs stehen in der Projektkonfiguration unter `docs/agents/`.
 
 ## Phase bestimmen
 
-Ohne Argument: **Übersicht.** Liste jede Karte in Specs mit Nummer, Titel, Phase und dem nächsten Befehl. Schreib nichts.
+Ohne Argument: **Übersicht.** Liste jedes offene Spec-Issue (Karten in Specs und Spec-Issues in Review) mit Nummer, Titel, Phase und dem nächsten Befehl. Schreib nichts.
 
 Mit `#<nr>` lies Labels, Sub-Issues (`subIssuesSummary`) und Status des Issues und wähle die Phase:
 
@@ -47,14 +47,14 @@ Fertig, wenn jedes Sub-Issue auf dem Board Status und Bereich hat und das Issue 
 ## Stand
 
 1. Liste die offenen Sub-Issues mit Board-Status und offenen Blockern.
-2. Korrigiere jede Karte, die nach dem Board-Lebenszyklus in der falschen Spalte liegt.
+2. Korrigiere jede Karte, die nach dem Board-Lebenszyklus in der falschen Spalte liegt. Sind alle Sub-Issues zu und liegt die Spec-Karte noch in Specs, setz sie auf Review und mach mit der Abnahme weiter.
 3. Nenn das nächste startbare Ticket und alles, was auf den Nutzer wartet (`ready-for-human`, Assets, Review).
 
 ## Abnahme
 
 1. Geh jedes AK der Spec durch und ordne ihm einen Beleg zu: einen grünen Test (Name, Lauf) oder eine Abnahme durch den Nutzer.
-2. Prüf die AK, die der Nutzer bestätigen muss (Optik, Geräte, externe Dienste), einzeln mit ihm. Bring den Stand vorher dorthin, wo er prüft (nach den Projektregeln unter `docs/agents/`), und gib ihm nummerierte Prüfschritte. Fällt ein AK durch, leg ein Ticket als Sub-Issue an; die Spec bleibt dann in Phase Stand.
+2. Prüf die AK, die der Nutzer bestätigen muss (Optik, Geräte, externe Dienste), einzeln mit ihm. Bring den Stand vorher dorthin, wo er prüft (nach den Projektregeln unter `docs/agents/`), und gib ihm nummerierte Prüfschritte. Fällt ein AK durch, leg ein Ticket als Sub-Issue an und setz die Spec-Karte zurück nach Specs; die Spec ist dann wieder in Phase Stand.
 3. Stand-Zeile der Spec auf „Status: umgesetzt“ mit Tickets und Abnahmedatum, Status in `docs/specs/README.md`. Diesen Commit, der nur die beiden Statuszeilen ändert, legst du direkt auf `main` und pushst ihn, ohne Branch und PR.
-4. Schließ das Issue mit einem Kommentar und setz die Karte auf Erledigt. `sliced` bleibt stehen.
+4. Schließ das Issue mit einem Kommentar und setz die Karte von Review auf Erledigt. `sliced` bleibt stehen.
 
 Fertig, wenn jedes AK einen Beleg hat und die Karte in Erledigt liegt.
