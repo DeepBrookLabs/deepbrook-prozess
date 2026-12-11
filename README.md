@@ -17,7 +17,7 @@ Wer mit einer KI programmiert, verliert schnell den Überblick: Was war entschie
 flowchart LR
   A["/spec-idee<br>Idee festhalten"] --> B["/spec<br>grillen, Spec schreiben"]
   B --> C["Tickets<br>Spec zerlegen"]
-  C --> D["/tdd<br>Ticket umsetzen"]
+  C --> D["/ticket<br>Ticket umsetzen"]
   D --> E["PR<br>prüfen und mergen"]
   E -->|nächstes Ticket| D
   E --> F["Abnahme<br>Spec fertig"]
@@ -27,7 +27,7 @@ flowchart LR
 2. **`/spec #<nr>`**: Claude erkennt am Label, wo die Spec steht, und macht den nächsten Schritt:
    - **Grillen:** Claude stellt dir Fragen, bis die Idee klar ist, und schreibt die Spec nach `docs/specs/` (Label `ready-to-slice`). Du mergst den Pull Request mit der Spec.
    - **Slicen:** Claude zerlegt die Spec in Tickets und hängt sie als Unter-Issues an das Spec-Issue (Label `sliced`). Tickets mit `ready-for-agent` darf Claude allein umsetzen, Tickets mit `ready-for-human` brauchen dich (Grafik, Entscheidung, Test am Gerät).
-3. **Ticket umsetzen**: Sag zum Beispiel „Weiter mit #12“. Claude legt einen Branch an, baut testgetrieben (Skill `tdd`) und öffnet einen Pull Request. Du schaust ihn an und mergst ihn.
+3. **`/ticket #<nr>`**: Claude liest das Ticket mit Spec und Blockern, prüft, ob das Repo sauber auf `main` steht, legt einen Branch an, baut testgetrieben (Skill `tdd`) und öffnet einen Pull Request. Du schaust ihn an und mergst ihn.
 4. **Abnahme**: Sind alle Tickets erledigt, rufst du noch einmal `/spec #<nr>` auf. Claude prüft mit dir die Abnahmekriterien; danach ist die Spec erledigt.
 
 **Tipp fürs Board:** Sortier die Ansicht nach Labels absteigend (▾ neben dem Ansichtsnamen → Sort by → Labels). Dann steht in der Spalte Specs oben, was schon Tickets hat (`sliced`), darunter `ready-to-slice` und `ready-to-grill`. Blende außerdem das Feld „Sub-issues progress“ ein (▾ → Fields): Es zeigt je Spec, wie viele Tickets erledigt sind; ist es voll, ist die Spec reif für die Abnahme.
@@ -92,6 +92,7 @@ Prüf danach mit `git status`, was sich geändert hat, und committe es. Ein Upda
 | `skills/prozess/` | Regeln für Board, Labels, Tickets und PRs |
 | `skills/spec-idee/`, `skills/spec/` | der Spec-Ablauf |
 | `skills/to-tickets/` | Spec in Tickets zerlegen |
+| `skills/ticket/` | ein Ticket nach festem Ablauf beginnen |
 | `skills/godot-regeln/` | Engine-Regeln für Godot-Clients: Pflichtpunkte und Prüfliste für den PR |
 | `GLOSSARY.md` | Begriffe des Prozesses |
 

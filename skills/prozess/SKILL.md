@@ -47,7 +47,7 @@ Steht ein Wert noch nicht fest, trag einen vorläufigen ein, kennzeichne ihn und
 
 ## Ticket umsetzen
 
-1. Branch anlegen, Karte auf In Arbeit.
+1. Ticket beginnen nach dem Ablauf von `/ticket #<nr>` ([../ticket/SKILL.md](../ticket/SKILL.md)): Issue mit Spec und Blockern lesen, Repo-Zustand prüfen, Branch anlegen, Karte auf In Arbeit. Das gilt auch, wenn der Nutzer das Ticket mit einem freien Satz beginnt.
 2. Umsetzen, wo möglich testgetrieben (Skill `tdd`).
 3. Nennt `prozess.md` eine **Engine**, geh vor dem PR die Prüfliste ihrer **Engine-Regeln** (Skill `<engine>-regeln`, z. B. `godot-regeln`) an der Änderung durch und hak sie im PR-Text ab. Jeder Punkt ist erfüllt, nicht betroffen oder eine Ausnahme mit einem Satz Begründung; ein verletzter Punkt ohne Begründung bleibt offen, und der PR ist nicht fertig.
 4. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Schließt der PR das letzte offene Sub-Issue einer Spec, setzt er auch ihre Stand-Zeile und ihren Eintrag in `docs/specs/README.md` auf „umgesetzt, Abnahme ausstehend“; die Abnahme macht `/spec`.
