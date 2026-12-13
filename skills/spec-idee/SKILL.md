@@ -9,7 +9,7 @@ Legt eine **Spec-Idee** auf das Board: ein Spec-Issue mit Label `ready-to-grill`
 
 ## Ablauf
 
-Du führst den Nutzer mit drei Fragen durch die Idee, **eine Frage pro Nachricht**, in einfachem Chat-Text. Beantwortet das Argument eine Frage schon, überspring sie. Die Idee bleibt eine Skizze: Grillen ist Sache von `/spec`.
+Du führst den Nutzer mit drei Fragen durch die Idee, **eine Frage pro Nachricht**, in einfachem Chat-Text. Beantwortet das Argument eine Frage schon, überspring sie. Die Idee bleibt eine Skizze: Grillen ist Sache von `/spec`. Die drei Fragen sind offen und kommen als Text; hättest du je eine Frage mit festen Antworten, gilt [../spec/fragen.md](../spec/fragen.md).
 
 1. **Frage 1 – Idee:** „Beschreib die Idee kurz: Wie soll die Spec heißen, und worum geht es?“ Fertig, wenn Name und ein bis drei Sätze Idee feststehen.
 2. **Dubletten prüfen.** Suche in `docs/specs/README.md` und in den offenen Issues mit Bereich Spec nach demselben Thema. Gibt es eins, zeig es dem Nutzer und hör auf.
