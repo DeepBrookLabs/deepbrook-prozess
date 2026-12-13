@@ -1,0 +1,8 @@
+# Fragen beim Grillen
+
+Gilt für jede Fragerunde, die `/spec` (und `/spec-idee`, falls es Fragen mit festen Antworten stellt) im Rahmen des Skills `grilling` führt. Die Rundenlogik von `grilling` (Frontier, Fakten selbst nachschlagen, Empfehlung je Frage) bleibt unverändert; diese Regel legt nur fest, **wie** die Fragen gestellt werden. Der Skill `grilling` selbst bleibt unangetastet, weil ein Update ihn überschreibt.
+
+- **Feste Antworten → `AskUserQuestion`.** Jede Frage, deren Antworten sich als Auswahl fassen lassen (2–4 Optionen), stellst du über das Werkzeug `AskUserQuestion`, damit der Nutzer sie anklicken kann. Die empfohlene Antwort steht als **erste** Option, ihr Label endet auf „(empfohlen)“. Lade das Werkzeug bei Bedarf vorher über `ToolSearch` (`select:AskUserQuestion`).
+- **Mehr als 4 Fragen in einer Runde.** `AskUserQuestion` fasst höchstens 4 Fragen. Stell sie in Paketen zu höchstens 4 nacheinander, in der Reihenfolge der Runde; das nächste Paket erst, wenn das vorige beantwortet ist, denn eine Antwort kann Folgefragen der Runde verändern.
+- **Offene Fragen → Text.** Fragen ohne feste Antworten (freie Beschreibung, Namen, Werte) stellst du als Text und sagst dazu, dass hier getippt wird („Diese Frage beantwortest du frei per Text“). Gemischte Runden: erst die Pakete mit Auswahl, dann die Textfragen, oder umgekehrt, wie es die Reihenfolge der Runde ergibt; nie eine Auswahlfrage in Text umschreiben, nur weil die Runde auch Textfragen hat.
+- Passt keine der Optionen, kann der Nutzer über „Other“ frei antworten; zwing keine Frage in eine Auswahl, deren Antworten nicht wirklich feststehen.
