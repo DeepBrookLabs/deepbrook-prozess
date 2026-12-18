@@ -35,6 +35,8 @@ Bei `ready-for-human` sag, was der Nutzer beitragen muss, und mach erst nach sei
 | Zustand | Vorgehen |
 |---|---|
 | auf `main`, sauber, gleich oder hinter `origin/main` | `git pull --ff-only`, weiter mit 4 |
+| losgelöster HEAD (Worktree, den der Workspace anlegt) genau auf `origin/<Standardbranch>`, sauber | wie „auf `main`, sauber“, aber ohne `git pull`; weiter mit 4 ohne Rückfrage |
+| losgelöster HEAD sonst (nicht auf dem aktuellen `origin/<Standardbranch>`) | aufhören und fragen |
 | ein Branch zu diesem Ticket existiert schon (lokal oder auf `origin`, Nummer im Namen) | diesen Branch nehmen und dort weitermachen; ist sein PR schon gemergt, Nutzer fragen |
 | auf einem anderen Branch | aufhören und fragen; eine andere Sitzung kann dort arbeiten |
 | offene Änderungen | aufhören, sie zeigen und fragen; nie stashen, zurücksetzen oder verwerfen |
@@ -44,7 +46,7 @@ Bei `ready-for-human` sag, was der Nutzer beitragen muss, und mach erst nach sei
 
 Im selben Schritt:
 
-- `git switch -c ticket-<nr>-<kurzname>` von aktuellem `main` (Kurzname: zwei, drei Wörter aus dem Titel, klein, mit Bindestrichen).
+- `git switch -c ticket-<nr>-<kurzname>` von aktuellem `main`, im losgelösten Worktree vom dort ausgecheckten `origin/<Standardbranch>` (Kurzname: zwei, drei Wörter aus dem Titel, klein, mit Bindestrichen).
 - Karte auf **In Arbeit**.
 
 ## 5. Plan nennen
