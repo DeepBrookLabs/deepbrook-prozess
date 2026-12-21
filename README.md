@@ -44,6 +44,7 @@ Fehlt etwas davon, ist das kein Problem: Das Setup prüft alles, erklärt jeden 
 
 - **Windows:** Öffne die PowerShell **als Administrator** (Rechtsklick auf Start → „Terminal (Administrator)“) und gib ein: `winget install --id OpenJS.NodeJS.LTS -e`
 - **macOS:** `brew install node`
+- **Ubuntu/Debian:** `curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt install -y nodejs`
 - **sonst:** [nodejs.org](https://nodejs.org/)
 
 **Schließ danach das Terminal und öffne ein neues.** Erst das neue Terminal kennt `node` und `npx`; im alten kommt sonst die Meldung, der Befehl sei nicht gefunden.

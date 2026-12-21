@@ -12,7 +12,7 @@ Führt den Nutzer im aktuellen Ordner durchs Setup eines Projekts. Du führst da
 node <skill>/scripts/voraussetzungen.mjs
 ```
 
-Das Skript prüft Git, Node.js, die GitHub CLI `gh` und die Anmeldung bei GitHub (mit den Berechtigungen `repo` und `project`) und ändert nichts. Claude Code läuft schon, sonst wärst du nicht hier. Findet die Shell `node` gar nicht, erklär die Installation selbst (Windows: PowerShell als Administrator öffnen, dann `winget install --id OpenJS.NodeJS.LTS -e`; macOS `brew install node`; sonst https://nodejs.org/).
+Das Skript prüft Git, Node.js, die GitHub CLI `gh` und die Anmeldung bei GitHub (mit den Berechtigungen `repo` und `project`) und ändert nichts. Claude Code läuft schon, sonst wärst du nicht hier. Findet die Shell `node` gar nicht, erklär die Installation selbst (Windows: PowerShell als Administrator öffnen, dann `winget install --id OpenJS.NodeJS.LTS -e`; macOS `brew install node`; Ubuntu/Debian `curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt install -y nodejs`; sonst https://nodejs.org/).
 
 Ist etwas offen, halte an und erklär jeden Punkt Schritt für Schritt mit dem Hinweis aus der Ausgabe:
 - **Installation:** Frag, ob du den Befehl ausführen sollst; nur bei Ja ausführen. Danach müssen Terminal und Claude Code meist neu starten, und du vergisst dabei das Gespräch. Sag dem Nutzer deshalb vor dem Neustart ausdrücklich: „Schließ das Terminal, öffne ein neues im selben Ordner, starte Claude Code und gib wieder `/projekt-anlegen` ein. Das Setup prüft dann erneut und macht dort weiter, wo noch etwas fehlt.“

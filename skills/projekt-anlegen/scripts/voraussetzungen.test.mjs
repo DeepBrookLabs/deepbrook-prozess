@@ -62,3 +62,31 @@ test('Zu altes Node.js', () => {
   assert.equal(node.ok, false);
   assert.match(node.hinweis, /18/);
 });
+
+test('Linux mit apt: Installationsbefehle für Git, Node.js und gh', () => {
+  const missing = { git: { error: true }, node: { error: true }, gh: { error: true }, auth: { error: true } };
+  const items = assess(missing, 'linux', true).items;
+  assert.equal(items.find((i) => i.name === 'Git').befehl, 'sudo apt install -y git');
+  assert.match(items.find((i) => i.name === 'Node.js').befehl, /nodesource.*apt install -y nodejs/);
+  const gh = items.find((i) => i.name === 'GitHub CLI (gh)');
+  assert.match(gh.befehl, /cli\.github\.com\/packages.*apt install -y gh/);
+  assert.equal(gh.install, true);
+});
+
+test('Linux ohne apt: nur Download-Link, kein Befehl', () => {
+  const missing = { ...allOk, git: { error: true } };
+  const git = assess(missing, 'linux', false).items.find((i) => i.name === 'Git');
+  assert.equal(git.befehl, undefined);
+  assert.match(git.hinweis, /git-scm\.com/);
+});
+
+test('apt-Befehle gelten nur unter Linux', () => {
+  const git = assess({ ...allOk, git: { error: true } }, 'darwin', true).items.find((i) => i.name === 'Git');
+  assert.equal(git.befehl, 'brew install git');
+});
+
+test('Zu altes Node.js unter Linux mit apt nennt einen Befehl', () => {
+  const node = assess({ ...allOk, node: { out: 'v16.20.0' } }, 'linux', true).items.find((i) => i.name === 'Node.js');
+  assert.equal(node.ok, false);
+  assert.match(node.befehl, /apt install -y nodejs/);
+});
