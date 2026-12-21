@@ -40,6 +40,7 @@ Befehle mit diesen Werten:
 - **Nutzerbegriff:** <Nutzer | Spieler | …>
 - **Assets-Spalte:** ja | nein
 - **Engine:** Godot | keine
+- **Version:** <Datei>   (optional)
 
 ## Bereiche
 
@@ -56,4 +57,5 @@ Optional: Regeln, die nur in diesem Projekt gelten und den Prozess-Skill ergänz
 
 - Der **Nutzerbegriff** ist das Wort für die Menschen, die das Ergebnis benutzen (Standard „Nutzer“, bei Spielen „Spieler“). `/spec-idee` fragt damit nach dem Ziel der Idee.
 - Die **Engine** bestimmt die Engine-Regeln des Projekts: Bei `Godot` ist der Skill `godot-regeln` installiert, CLAUDE.md lässt ihn vor Arbeit am Godot-Client laden, und vor jedem PR wird seine Prüfliste abgehakt (Skill `prozess`, „Ticket umsetzen“). `keine` steht bei Projektart Anderes und bei Spielen ohne Godot. Fehlt die Zeile (Projekt von vor der Engine-Frage), ergänzt sie ein erneuter Lauf von `/projekt-anlegen`.
+- Die optionale Zeile **Version** nennt die Datei, in der das Projekt seine Version nach SemVer führt (z. B. `package.json`, `project.godot`). Der Ort ist Sache des Projekts. Steht sie da, erhöht die Abnahme einer Spec dort MINOR (PATCH auf 0; Skill `spec`). Fehlt die Zeile, führt das Projekt keine Version im Prozess und die Abnahme ändert daran nichts.
 - Die **Bereiche** Spec und Entscheidung gibt es in jedem Projekt; die übrigen bringt die Projektart mit.
