@@ -13,10 +13,18 @@ import { isMain } from './main.mjs';
 const MIN_NODE = 18;
 const SCOPES = ['repo', 'project'];
 
+// Offizielles apt-Repository von GitHub: das Paket der Distribution ist oft zu alt.
+const GH_APT = 'sudo mkdir -p -m 755 /etc/apt/keyrings'
+  + ' && wget -qO- https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null'
+  + ' && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg'
+  + ' && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null'
+  + ' && sudo apt update && sudo apt install -y gh';
+
+// apt: Befehl unter Linux mit apt (Ubuntu/Debian); ohne apt bleibt es beim Link.
 const INSTALL = {
-  Git: { win32: 'winget install --id Git.Git -e', darwin: 'brew install git', url: 'https://git-scm.com/downloads' },
-  'Node.js': { win32: 'winget install --id OpenJS.NodeJS.LTS -e', darwin: 'brew install node', url: 'https://nodejs.org/' },
-  'GitHub CLI (gh)': { win32: 'winget install --id GitHub.cli -e', darwin: 'brew install gh', url: 'https://cli.github.com/' },
+  Git: { win32: 'winget install --id Git.Git -e', darwin: 'brew install git', apt: 'sudo apt install -y git', url: 'https://git-scm.com/downloads' },
+  'Node.js': { win32: 'winget install --id OpenJS.NodeJS.LTS -e', darwin: 'brew install node', apt: 'curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt install -y nodejs', url: 'https://nodejs.org/' },
+  'GitHub CLI (gh)': { win32: 'winget install --id GitHub.cli -e', darwin: 'brew install gh', apt: GH_APT, url: 'https://cli.github.com/' },
 };
 
 export function parseScopes(text) {
@@ -24,10 +32,15 @@ export function parseScopes(text) {
   return line ? [...line.matchAll(/'([^']+)'/g)].map((m) => m[1]) : [];
 }
 
-function program(name, result, platform, zweck) {
+function installCommand(name, platform, apt) {
+  const i = INSTALL[name];
+  return platform === 'linux' && apt ? i.apt : i[platform];
+}
+
+function program(name, result, platform, zweck, apt) {
   if (!result.error) return { name, ok: true, hinweis: result.out.trim().split(/\r?\n/)[0] };
   const i = INSTALL[name];
-  const befehl = i[platform];
+  const befehl = installCommand(name, platform, apt);
   return {
     name, ok: false, install: true, befehl,
     hinweis: `${name} fehlt; ${zweck}. ${befehl ? 'Installieren mit dem Befehl unten' : `Download: ${i.url}`}, danach das Terminal neu öffnen.`,
@@ -35,18 +48,19 @@ function program(name, result, platform, zweck) {
 }
 
 // results: { git, node, gh, auth } mit je { out } oder { error: true, out? } aus dem Aufruf des Programms.
-export function assess(results, platform = process.platform) {
-  const items = [program('Git', results.git, platform, 'es speichert die Versionen deiner Dateien')];
+// apt: true, wenn unter Linux apt vorhanden ist (siehe main).
+export function assess(results, platform = process.platform, apt = false) {
+  const items = [program('Git', results.git, platform, 'es speichert die Versionen deiner Dateien', apt)];
 
-  const node = program('Node.js', results.node, platform, 'die Setup-Skripte laufen damit');
+  const node = program('Node.js', results.node, platform, 'die Setup-Skripte laufen damit', apt);
   const major = Number(results.node.out?.match(/v(\d+)/)?.[1]);
   if (node.ok && major < MIN_NODE) {
-    Object.assign(node, { ok: false, install: true, befehl: INSTALL['Node.js'][platform],
+    Object.assign(node, { ok: false, install: true, befehl: installCommand('Node.js', platform, apt),
       hinweis: `Node.js ${results.node.out.trim()} ist zu alt; nötig ist Version ${MIN_NODE} oder neuer.` });
   }
   items.push(node);
 
-  const gh = program('GitHub CLI (gh)', results.gh, platform, 'damit legt das Setup Repo, Labels und Board auf GitHub an');
+  const gh = program('GitHub CLI (gh)', results.gh, platform, 'damit legt das Setup Repo, Labels und Board auf GitHub an', apt);
   items.push(gh);
 
   const auth = { name: 'GitHub-Anmeldung', ok: false, install: false };
@@ -83,7 +97,7 @@ function main() {
     auth: { error: true, out: '' },
   };
   if (!results.gh.error) results.auth = run('gh', ['auth', 'status']);
-  const { ok, items } = assess(results);
+  const { ok, items } = assess(results, process.platform, process.platform === 'linux' && !run('apt-get', ['--version']).error);
   for (const i of items) {
     console.log(`${i.ok ? '✓' : '✗'} ${i.name}: ${i.hinweis}`);
     if (!i.ok && i.befehl) console.log(`    ${i.install ? 'Installation (nur nach Zustimmung)' : 'Selbst eingeben'}: ${i.befehl}`);
