@@ -49,7 +49,7 @@ Steht ein Wert noch nicht fest, trag einen vorläufigen ein, kennzeichne ihn und
 
 ## Ticket umsetzen
 
-1. Ticket beginnen nach dem Ablauf von `/ticket #<nr>` ([../ticket/SKILL.md](../ticket/SKILL.md)): Issue mit Spec und Blockern lesen, Repo-Zustand prüfen, Branch anlegen, Karte auf In Arbeit. Das gilt auch, wenn der Nutzer das Ticket mit einem freien Satz beginnt.
+1. Ticket beginnen nach dem Ablauf von `/ticket #<nr>` ([../ticket/SKILL.md](../ticket/SKILL.md)): Issue mit Spec und Blockern lesen, Repo-Zustand prüfen, Branch anlegen, Karte auf In Arbeit. Das gilt auch, wenn der Nutzer das Ticket mit einem freien Satz beginnt. Mit dem Plan aus Schritt 5 von `/ticket` endet der Zug nicht: Weiter geht es sofort mit Schritt 2, bis ein PR offen ist oder eine Frage ansteht, die dem Nutzer zusteht.
 2. Umsetzen, wo möglich testgetrieben (Skill `tdd`).
 3. Nennt `prozess.md` eine **Engine**, geh vor dem PR die Prüfliste ihrer **Engine-Regeln** (Skill `<engine>-regeln`, z. B. `godot-regeln`) an der Änderung durch und hak sie im PR-Text ab. Jeder Punkt ist erfüllt, nicht betroffen oder eine Ausnahme mit einem Satz Begründung; ein verletzter Punkt ohne Begründung bleibt offen, und der PR ist nicht fertig.
 4. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Ein Ticket-PR ändert die Stand-Zeile einer Spec und ihren Eintrag in `docs/specs/README.md` nie; das tut allein die Abnahme (`/spec`). Mit dem Merge des letzten Sub-Issues kommt die Spec-Karte nach Review (Nachlauf, „Nach dem Schließen“).
