@@ -22,13 +22,13 @@ Was beim Grillen entschieden wurde, nach Themen gegliedert.
 
 ## Abnahmekriterien
 
-Jedes Kriterium ist prüfbar und nennt die Testnaht (Unit-Test, Integrationstest, Prüfung von Hand).
+Jedes Kriterium ist prüfbar und nennt seine Testnaht: die Prüfungsart (automatisierter Test, Agentenprüfung oder, nur mit Grund, Prüfung von Hand), den Zusatz „nach dem Merge“, wenn sie erst dann möglich ist, und wo und wie geprüft wird. Regeln: Abschnitt „Prüfungsarten“ im Skill `prozess`.
 
-1. <Kriterium> (Testnaht: <wo und wie geprüft>)
+1. <Kriterium> (Testnaht: <Prüfungsart>[, nach dem Merge]: <wo und wie geprüft>)
 
 ## Testentscheidungen
 
-- Was automatisch getestet wird und wo; was von Hand geprüft wird.
+- Was automatisch getestet wird und wo; was der Agent selbst prüft und womit; was der Nutzer von Hand prüft und warum.
 
 ## Außerhalb des Umfangs
 

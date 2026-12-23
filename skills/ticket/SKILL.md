@@ -51,6 +51,6 @@ Im selben Schritt:
 
 ## 5. Plan nennen
 
-Fass in wenigen Sätzen zusammen, was du baust und woran du es prüfst (Tests, AK der Spec).
+Fass in wenigen Sätzen zusammen, was du baust und woran du es prüfst (AK mit ihrer Prüfungsart, Abschnitt „Prüfungsarten“ im Skill `prozess`).
 
 **Der Plan ist kein Zugende.** Arbeite im selben Zug mit Schritt 2 von „Ticket umsetzen“ weiter, ohne „ich beginne jetzt“ anzukündigen und ohne auf ein „weiter“ des Nutzers zu warten. Ein Zug endet erst mit einem geöffneten PR oder mit einer offenen Frage, die dem Nutzer zusteht (eine Entscheidung, die nicht deine ist). Die Haltepunkte weiter oben (nicht startbar, `ready-for-human`, offene Fragen „noch zu klären“, unklarer Repo-Zustand) bleiben davon unberührt; sie greifen vor dem Plan.

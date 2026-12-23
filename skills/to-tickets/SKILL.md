@@ -7,7 +7,8 @@ description: Break a plan, spec, or the current conversation into a set of trace
 Source: mattpocock/skills, skills/engineering/to-tickets/SKILL.md, commit abeeaf95660ba9e8b7c753eb38f441ca707a8823
 (https://github.com/mattpocock/skills). Copyright (c) 2026 Matt Pocock, MIT License, see LICENSE in this folder.
 Changes by DeepBrookLabs: description restricted to /spec and explicit requests; no disable-model-invocation;
-setup pointer to /projekt-anlegen; each ticket gets ready-for-agent or ready-for-human in the breakdown.
+setup pointer to /projekt-anlegen; each ticket gets ready-for-agent or ready-for-human in the breakdown;
+each acceptance criterion carries its Testnaht (Prüfungsart) per the prozess skill.
 Updates from upstream are merged by hand.
 -->
 
@@ -53,6 +54,7 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Title**: short descriptive name
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
+- **Acceptance criteria**, each ending in its **Testnaht**: Prüfungsart and, if applicable, "nach dem Merge", in the notation of the section **Prüfungsarten** in the `prozess` skill. Take it from the spec's criterion; where the source gives none, choose it by that section. Only a criterion that genuinely needs the user carries "Prüfung von Hand", with its reason; anything the agent can check itself (CI run, API, CLI, logs, browser, files, a real integration run) is an Agentenprüfung.
 - **Label**: `ready-for-agent` (Claude can build it without the user) or `ready-for-human` (needs the user: artwork, a decision, a device test, access)
 - **Asset tickets** (an image or graphic the user generates): build the issue body as the section **Asset-Issues** in the `prozess` skill prescribes (briefing table, copy-ready English prompt, reference images, done-when checklist)
 
@@ -60,6 +62,7 @@ Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Is each ticket's label right?
+- Is each criterion's Testnaht right, and is every "Prüfung von Hand" one the agent genuinely cannot do itself?
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
 
@@ -86,8 +89,8 @@ Do NOT close or modify any parent issue.
 
 **Status:** ready-for-agent or ready-for-human
 
-- [ ] Acceptance criterion 1
-- [ ] Acceptance criterion 2
+- [ ] Acceptance criterion 1 (Testnaht: <Prüfungsart>[, nach dem Merge]: <where and how>)
+- [ ] Acceptance criterion 2 (Testnaht: …)
 
 </local-ticket-template>
 
@@ -103,8 +106,8 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 
 ## Acceptance criteria
 
-- [ ] Criterion 1
-- [ ] Criterion 2
+- [ ] Criterion 1 (Testnaht: <Prüfungsart>[, nach dem Merge]: <where and how>)
+- [ ] Criterion 2 (Testnaht: …)
 
 ## Blocked by
 

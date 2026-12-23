@@ -30,6 +30,10 @@ _Vermeiden:_ Zielgruppe, Persona
 Der Wert in `prozess.md` (`Godot` oder `keine`), der bestimmt, welche Engine-Regeln ein Projekt hat.
 _Vermeiden:_ Framework, Plattform
 
+**Prüfungsart**
+Wie ein Abnahmekriterium geprüft wird: *automatisierter Test*, *Agentenprüfung* (der Agent prüft selbst und belegt es, z. B. CI-Lauf, API, Logs, Browser) oder *Prüfung von Hand* (nur, wenn ein Mensch handeln, urteilen oder auf etwas zugreifen muss, das der Agent nicht erreicht). Steht in der Testnaht jedes AK; Regeln im Skill `prozess`, Abschnitt „Prüfungsarten“.
+_Vermeiden:_ manueller Test, Handtest (für Agentenprüfungen)
+
 **Engine-Regeln**
 Ein Skill mit Pflichtregeln und Prüfliste für eine Engine, z. B. `godot-regeln`. Der Agent lädt ihn vor Arbeit am Client und hakt die Prüfliste vor dem PR im PR-Text ab. Weitere Engines kämen als eigener Skill dazu.
 _Vermeiden:_ Styleguide, Coding-Standards
