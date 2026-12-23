@@ -21,6 +21,7 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 | Arbeit beginnt (Branch angelegt), der erste Schreibschritt der Sitzung | In Arbeit |
 | PR geöffnet | Review |
 | Spec-PR (Spec-Datei aus `/spec`) geöffnet, eigene Karte mit Bereich Spec | Review |
+| Ticket-PR mit `Refs` gemergt, Prüfung nach dem Merge steht noch aus (Abschnitt „Prüfungsarten“) | Review, bis das Issue geschlossen ist |
 | PR gemergt oder Issue geschlossen | Erledigt |
 
 - **Neue Issues** legst du selbst aufs Board und setzt sofort Status und Bereich; eine Auto-Add-Automatik gibt es nicht. Der Bereich ist der Schwerpunkt des Tickets; ein vertikaler Schnitt über mehrere Schichten bekommt die Schicht mit der meisten Arbeit.
@@ -47,15 +48,33 @@ Ein Asset-Issue beschreibt ein Bild oder eine Grafik so, dass der Nutzer es ohne
 
 Steht ein Wert noch nicht fest, trag einen vorläufigen ein, kennzeichne ihn und nenn das Ticket, das ihn festlegt. Passt ein erzeugtes Bild nicht, kommentiere, was fehlt, mit einem geschärften Prompt. Bereich, Ablageordner und weitere Schritte nach der Abgabe regeln die Projektregeln in `prozess.md`.
 
+## Prüfungsarten
+
+Jedes Abnahmekriterium (AK) in Spec und Ticket nennt seine **Testnaht**: eine von drei Prüfungsarten und, wo nötig, den Zeitpunkt.
+
+| Prüfungsart | Wann | Wer prüft und hakt ab |
+|---|---|---|
+| **Automatisierter Test** | Reproduzierbar durch die Testsuite. Erste Wahl, wo er mit angemessenem Aufwand sinnvoll ist. | Der Agent, nach grünem Lauf |
+| **Agentenprüfung** | Objektiv entscheidbar, und der Agent kann sie selbst durchführen: über GitHub (z. B. CI-Lauf), APIs, Kommandozeile, Logs, Browser, Dateien oder einen realen Integrationslauf. | Der Agent, mit Beleg |
+| **Prüfung von Hand** | Braucht eine menschliche Handlung, ein subjektives Urteil (z. B. Optik, Spielgefühl) oder einen Zugriff, den der Agent nicht hat (z. B. ein Gerät, das er nicht erreicht). | Der Nutzer; der Agent hakt erst nach seiner Bestätigung ab |
+
+- **Prüfung von Hand** ist die Ausnahme und steht nur mit ihrem konkreten Grund, warum der Agent nicht selbst prüfen kann. Kein solcher Grund ist: dass ein automatisierter Test fehlt, dass ein realer Lauf, ein externer Dienst oder ein Browser nötig ist. Kann der Agent es selbst prüfen, ist es eine Agentenprüfung.
+- **Nach dem Merge:** Ist eine Prüfung erst nach dem Merge möglich (z. B. Lauf auf dem Standardbranch, Deploy, Release), steht das in der Testnaht.
+- **Schreibweise** in der AK-Zeile: `(Testnaht: <Prüfungsart>[, nach dem Merge]: <wo und wie geprüft>)`, z. B. `(Testnaht: Agentenprüfung: CI-Lauf des PR grün, gh run view)` oder `(Testnaht: Prüfung von Hand: Sichtprüfung am Handy, Agent erreicht das Gerät nicht)`. Die Worte „Prüfung von Hand“ stehen nur in AK-Zeilen echter Handprüfungen; Werkzeuge erkennen Handprüfungen daran.
+- **Beleg** einer Agentenprüfung: nachvollziehbar und im PR-Text genannt, z. B. Link auf den CI-Lauf, Befehl mit dem entscheidenden Teil seiner Ausgabe, Log-Auszug, Pfad einer Datei.
+- **Abhaken** nur, was erfolgreich geprüft ist. Eine nicht durchgeführte oder fehlgeschlagene Prüfung bleibt offen, ihr Grund steht im PR-Text.
+- **Unerwartet nicht durchführbar:** Kann der Agent eine Agentenprüfung doch nicht selbst durchführen, nennt er dem Nutzer den konkreten Grund und bittet ihn um die Prüfung; das AK bleibt bis dahin offen.
+
 ## Ticket umsetzen
 
 1. Ticket beginnen nach dem Ablauf von `/ticket #<nr>` ([../ticket/SKILL.md](../ticket/SKILL.md)): Issue mit Spec und Blockern lesen, Repo-Zustand prüfen, Branch anlegen, Karte auf In Arbeit. Das gilt auch, wenn der Nutzer das Ticket mit einem freien Satz beginnt. Mit dem Plan aus Schritt 5 von `/ticket` endet der Zug nicht: Weiter geht es sofort mit Schritt 2, bis ein PR offen ist oder eine Frage ansteht, die dem Nutzer zusteht.
 2. Umsetzen, wo möglich testgetrieben (Skill `tdd`).
 3. Nennt `prozess.md` eine **Engine**, geh vor dem PR die Prüfliste ihrer **Engine-Regeln** (Skill `<engine>-regeln`, z. B. `godot-regeln`) an der Änderung durch und hak sie im PR-Text ab. Jeder Punkt ist erfüllt, nicht betroffen oder eine Ausnahme mit einem Satz Begründung; ein verletzter Punkt ohne Begründung bleibt offen, und der PR ist nicht fertig.
-4. PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; Karte auf Review. Ein Ticket-PR ändert die Stand-Zeile einer Spec und ihren Eintrag in `docs/specs/README.md` nie; das tut allein die Abnahme (`/spec`). Mit dem Merge des letzten Sub-Issues kommt die Spec-Karte nach Review (Nachlauf, „Nach dem Schließen“).
-   Im selben Schritt jedes erfüllte AK im Issue-Text auf `- [x]` setzen, damit GitHub und Oberflächen, die den Fortschritt dort lesen, ihn zeigen: Text holen (`gh issue view <nr> --json body --jq .body > <datei>`), die Kästchen der erfüllten AK setzen, zurückschreiben (`gh issue edit <nr> --body-file <datei>`); die Datei liegt außerhalb des Repos. Prüfungen von Hand (Gerätetest, Sichtprüfung) bleiben offen, bis der Nutzer sie bestätigt; dann hakst du sie genauso ab.
+4. Jedes AK nach seiner Prüfungsart prüfen (Abschnitt „Prüfungsarten“): Tests laufen lassen, Agentenprüfungen selbst durchführen und ihren Beleg für den PR-Text festhalten.
+   PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; hat das Ticket eine Prüfung nach dem Merge, stattdessen `Refs #<nr>`, damit der Merge es nicht vorzeitig schließt, und der PR-Text nennt diese Prüfung. Karte auf Review. Ein Ticket-PR ändert die Stand-Zeile einer Spec und ihren Eintrag in `docs/specs/README.md` nie; das tut allein die Abnahme (`/spec`). Mit dem Merge des letzten Sub-Issues kommt die Spec-Karte nach Review (Nachlauf, „Nach dem Schließen“).
+   Im selben Schritt jedes erfüllte AK im Issue-Text auf `- [x]` setzen, damit GitHub und Oberflächen, die den Fortschritt dort lesen, ihn zeigen: Text holen (`gh issue view <nr> --json body --jq .body > <datei>`), die Kästchen der erfüllten AK setzen, zurückschreiben (`gh issue edit <nr> --body-file <datei>`); die Datei liegt außerhalb des Repos. Erfüllt sind AK mit grünem Test oder erfolgreicher Agentenprüfung. Prüfungen von Hand bleiben offen, bis der Nutzer sie bestätigt, Prüfungen nach dem Merge bis nach dem Merge; dann hakst du sie genauso ab.
 5. Vor jedem weiteren Push auf den Branch `gh pr view <nr> --json state` prüfen. Ist der PR schon gemergt, biete einen Folge-PR vom selben Branch an. Mergen nur, wenn der Nutzer genau diesen PR freigibt.
-6. Nach dem Merge: Nachlauf wie unter „Nach dem Schließen“, in einem Worktree wechselst du dafür nicht auf `main` (der Repo-Ordner hält es, ein Worktree kann es nicht auschecken), dann dem Nutzer eine **neue Sitzung** für das nächste startbare Ticket vorschlagen (und es nennen): im Terminal `/clear`, im DeepBrook Workspace die Sitzung beenden und das Ticket von seiner Karte starten (erst das wendet die Modellregel des Workspace an). Weiterlaufen darf die Sitzung nur, wenn alles zutrifft: das nächste Ticket baut direkt auf diesem auf (gleiche Spec, großenteils dieselben Dateien), es läuft mit demselben Modell, die letzte Antwort ist weniger als ~50 min her, der Kontext liegt unter ~70k und der Verlauf enthält keine Fehlversuche. Zwischen Tickets nie `/compact` vorschlagen.
+6. Nach dem Merge: Hat das Ticket Prüfungen nach dem Merge, führ sie jetzt durch (eine Prüfung von Hand übernimmt der Nutzer) und hak die erfolgreichen ab; erst wenn jedes AK abgehakt ist, schließ das Issue mit einem Kommentar, der die Belege nennt. Bis dahin bleibt seine Karte in Review. Dann Nachlauf wie unter „Nach dem Schließen“, in einem Worktree wechselst du dafür nicht auf `main` (der Repo-Ordner hält es, ein Worktree kann es nicht auschecken), dann dem Nutzer eine **neue Sitzung** für das nächste startbare Ticket vorschlagen (und es nennen): im Terminal `/clear`, im DeepBrook Workspace die Sitzung beenden und das Ticket von seiner Karte starten (erst das wendet die Modellregel des Workspace an). Weiterlaufen darf die Sitzung nur, wenn alles zutrifft: das nächste Ticket baut direkt auf diesem auf (gleiche Spec, großenteils dieselben Dateien), es läuft mit demselben Modell, die letzte Antwort ist weniger als ~50 min her, der Kontext liegt unter ~70k und der Verlauf enthält keine Fehlversuche. Zwischen Tickets nie `/compact` vorschlagen.
 
 ## Sparsame Ausgaben
 
