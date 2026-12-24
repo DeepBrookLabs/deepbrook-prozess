@@ -11,7 +11,12 @@ Führt ein **Spec-Issue** (Parent-Issue einer Spec, Bereich Spec) von der Idee b
 
 Ohne Argument: **Übersicht.** Liste jedes offene Spec-Issue (Karten in Specs und Spec-Issues in Review) mit Nummer, Titel, Phase und dem nächsten Befehl. Schreib nichts.
 
-Mit `#<nr>` prüf zuerst den **Paket-Stand**: `node <Ordner dieses Skills>/paket-stand.mjs` im Projekt-Root (ein API-Aufruf). Meldet es veraltete Paket-Skills, gib dem Nutzer die Zeilen mit den fehlenden Paket-PRs weiter und schlag `npx skills update` als eigenen kleinen PR nach dieser Phase vor; die Phase läuft ohne Unterbrechung weiter.
+Mit `#<nr>` prüf zuerst den **Paket-Stand**: `node <Ordner dieses Skills>/paket-stand.mjs` im Projekt-Root (ein API-Aufruf). Meldet es veraltete Paket-Skills, ist die Meldung deine **erste Antwort**, vor jedem Schreibschritt und vor jeder anderen Rückfrage der Phase: Gib dem Nutzer die Zeilen mit den fehlenden Paket-PRs und den betroffenen Skills weiter und lass ihn wählen:
+
+- **Zuerst aktualisieren:** Du aktualisierst nichts selbst. Schlag `npx skills update` für die betroffenen Paket-Skills als eigenen kleinen PR vor, beende die Phase und nenn `/spec #<nr>` als Befehl für danach.
+- **Mit altem Stand weiter:** Die Phase läuft sofort weiter, ohne weitere Rückfrage zum Paket-Stand.
+
+Die Wahl gilt nur für diesen Aufruf; speichere nichts. Meldet das Skript „Paket-Skills aktuell“, „GitHub nicht erreichbar“ oder „nicht lesbar“, frag nichts und beginn die Phase direkt.
 
 Dann lies Labels, Sub-Issues (`subIssuesSummary`) und Status des Issues und wähle die Phase:
 
