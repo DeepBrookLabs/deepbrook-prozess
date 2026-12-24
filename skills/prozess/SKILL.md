@@ -27,7 +27,7 @@ Labels und Board-Status sind in GitHub getrennt; halte sie selbst synchron. Setz
 - **Neue Issues** legst du selbst aufs Board und setzt sofort Status und Bereich; eine Auto-Add-Automatik gibt es nicht. Der Bereich ist der Schwerpunkt des Tickets; ein vertikaler Schnitt über mehrere Schichten bekommt die Schicht mit der meisten Arbeit.
 - **Nach dem Schließen** prüfen: Das Issue liegt in Erledigt (die Automatiken „Item closed“ und „Pull request merged“ setzen es meist; sonst selbst), und jedes Ticket, das es blockiert hat, rückt nach Bereit, wenn es keinen offenen Blocker mehr hat und ein `ready-for-*`-Label trägt. War es das letzte offene Sub-Issue einer Spec, kommt deren Karte nach Review: Sie wartet jetzt auf die Abnahme durch den Nutzer.
 - Eine Karte nach Erledigt zu ziehen schließt das Issue nicht.
-- **Spec-PRs** gehören zu keinem Ticket. Leg den PR selbst aufs Board (`gh project item-add <board> --owner <owner> --url <pr-url>`), Bereich Spec, Spalte Review, damit der Nutzer sieht, dass er auf seinen Merge wartet; nach dem Merge setzt die Automatik ihn auf Erledigt. Im Text steht `Refs #<nr>` statt `Closes`, sonst schließt der Merge das Spec-Issue.
+- **Spec-PRs** gehören zu keinem Ticket. Leg den PR selbst aufs Board (`gh project item-add <board> --owner <owner> --url <pr-url>`), Bereich Spec, Spalte Review, damit der Nutzer sieht, dass er auf seinen Merge wartet; nach dem Merge setzt die Automatik ihn auf Erledigt. Die Verknüpfung im Text regelt „PR-Verknüpfung“.
 
 ## Labels
 
@@ -65,13 +65,36 @@ Jedes Abnahmekriterium (AK) in Spec und Ticket nennt seine **Testnaht**: eine vo
 - **Abhaken** nur, was erfolgreich geprüft ist. Eine nicht durchgeführte oder fehlgeschlagene Prüfung bleibt offen, ihr Grund steht im PR-Text.
 - **Unerwartet nicht durchführbar:** Kann der Agent eine Agentenprüfung doch nicht selbst durchführen, nennt er dem Nutzer den konkreten Grund und bittet ihn um die Prüfung; das AK bleibt bis dahin offen.
 
+## PR-Verknüpfung
+
+Die Vorlage des Skills `pr` hat keine Zeile dafür; die Verknüpfung schreibst du selbst in den PR-Text. Sie bestimmt, ob der Merge das Issue schließt und ob Werkzeuge den PR dem Ticket zuordnen (`closingIssuesReferences`).
+
+| PR | Zeile im Text |
+|---|---|
+| Ticket-PR | `Closes <ref>` |
+| Ticket-PR, das Ticket hat eine Prüfung nach dem Merge (Abschnitt „Prüfungsarten“) | `Refs <ref>`, damit der Merge es nicht vorzeitig schließt; der Text nennt diese Prüfung |
+| Spec-PR und Abnahme-PR | `Refs <ref>`, sonst schließt der Merge das Spec-Issue |
+
+- **`<ref>`** ist `#<nr>`, wenn Issue und PR im selben Repo liegen, sonst vollständig `<owner>/<repo>#<nr>`. Liegt das Issue in einem anderen Repo als der PR (z. B. Ticket im Projekt, Änderung im Paket), ist nur die qualifizierte Form eindeutig; ein nacktes `#<nr>` meint das Repo des PR.
+- **Nur eine schließende Referenz:** Ein Ticket-PR trägt genau ein `Closes`, das beabsichtigte. Ein Spec-, Abnahme- oder `Refs`-PR trägt keines. Schreib auch sonst kein `Closes`, `Fixes` oder `Resolves` (in beliebiger Schreibweise) in Titel oder Text, auch nicht in Beispielen oder zitierten Regeln; GitHub wertet jedes als schließende Referenz.
+
+**Prüfen** nach `gh pr create` und vor dem Setzen der Karte auf Review, jeweils Repo **und** Nummer:
+
+```bash
+gh pr view <pr> --json closingIssuesReferences --jq '[.closingIssuesReferences[] | "\(.repository.owner.login)/\(.repository.name)#\(.number)"]'
+```
+
+- Bei `Closes`: Die Liste enthält genau das beabsichtigte `<owner>/<repo>#<nr>` und sonst nichts. Ein gleich nummeriertes Issue eines anderen Repos zählt nicht.
+- Bei `Refs`: Die Liste ist leer, und der PR-Text enthält die Zeile `Refs <ref>` mit dem beabsichtigten Issue (`gh pr view <pr> --json body --jq .body | grep -n 'Refs'`). Ein leeres Ergebnis allein beweist nicht, dass die Referenz im Text steht.
+- Weicht etwas ab, korrigier den Text (`gh pr edit <pr> --body-file <datei>`) und prüf erneut. **Höchstens zwei Korrekturen:** Stimmt es danach nicht, oder lässt sich die Verknüpfung nicht herstellen oder prüfen (z. B. fehlende Rechte auf das Ziel-Repo, ein Fehler von `gh`), halt an, nenn dem Nutzer den Grund und setz die Karte nicht auf Review.
+
 ## Ticket umsetzen
 
 1. Ticket beginnen nach dem Ablauf von `/ticket #<nr>` ([../ticket/SKILL.md](../ticket/SKILL.md)): Issue mit Spec und Blockern lesen, Repo-Zustand prüfen, Branch anlegen, Karte auf In Arbeit. Das gilt auch, wenn der Nutzer das Ticket mit einem freien Satz beginnt. Mit dem Plan aus Schritt 5 von `/ticket` endet der Zug nicht: Weiter geht es sofort mit Schritt 2, bis ein PR offen ist oder eine Frage ansteht, die dem Nutzer zusteht.
 2. Umsetzen, wo möglich testgetrieben (Skill `tdd`).
 3. Nennt `prozess.md` eine **Engine**, geh vor dem PR die Prüfliste ihrer **Engine-Regeln** (Skill `<engine>-regeln`, z. B. `godot-regeln`) an der Änderung durch und hak sie im PR-Text ab. Jeder Punkt ist erfüllt, nicht betroffen oder eine Ausnahme mit einem Satz Begründung; ein verletzter Punkt ohne Begründung bleibt offen, und der PR ist nicht fertig.
 4. Jedes AK nach seiner Prüfungsart prüfen (Abschnitt „Prüfungsarten“): Tests laufen lassen, Agentenprüfungen selbst durchführen und ihren Beleg für den PR-Text festhalten.
-   PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, `Closes #<nr>` darin; hat das Ticket eine Prüfung nach dem Merge, stattdessen `Refs #<nr>`, damit der Merge es nicht vorzeitig schließt, und der PR-Text nennt diese Prüfung. Karte auf Review. Ein Ticket-PR ändert die Stand-Zeile einer Spec und ihren Eintrag in `docs/specs/README.md` nie; das tut allein die Abnahme (`/spec`). Mit dem Merge des letzten Sub-Issues kommt die Spec-Karte nach Review (Nachlauf, „Nach dem Schließen“).
+   PR öffnen, den Text **immer** mit dem Skill `pr` schreiben, mit der Verknüpfung nach „PR-Verknüpfung“. Die Verknüpfung prüfen und erst dann die Karte auf Review setzen. Ein Ticket-PR ändert die Stand-Zeile einer Spec und ihren Eintrag in `docs/specs/README.md` nie; das tut allein die Abnahme (`/spec`). Mit dem Merge des letzten Sub-Issues kommt die Spec-Karte nach Review (Nachlauf, „Nach dem Schließen“).
    Im selben Schritt jedes erfüllte AK im Issue-Text auf `- [x]` setzen, damit GitHub und Oberflächen, die den Fortschritt dort lesen, ihn zeigen: Text holen (`gh issue view <nr> --json body --jq .body > <datei>`), die Kästchen der erfüllten AK setzen, zurückschreiben (`gh issue edit <nr> --body-file <datei>`); die Datei liegt außerhalb des Repos. Erfüllt sind AK mit grünem Test oder erfolgreicher Agentenprüfung. Prüfungen von Hand bleiben offen, bis der Nutzer sie bestätigt, Prüfungen nach dem Merge bis nach dem Merge; dann hakst du sie genauso ab.
 5. Vor jedem weiteren Push auf den Branch `gh pr view <nr> --json state` prüfen. Ist der PR schon gemergt, biete einen Folge-PR vom selben Branch an. Mergen nur, wenn der Nutzer genau diesen PR freigibt.
 6. Nach dem Merge: Hat das Ticket Prüfungen nach dem Merge, führ sie jetzt durch (eine Prüfung von Hand übernimmt der Nutzer) und hak die erfolgreichen ab; erst wenn jedes AK abgehakt ist, schließ das Issue mit einem Kommentar, der die Belege nennt. Bis dahin bleibt seine Karte in Review. Dann Nachlauf wie unter „Nach dem Schließen“, in einem Worktree wechselst du dafür nicht auf `main` (der Repo-Ordner hält es, ein Worktree kann es nicht auschecken), dann dem Nutzer eine **neue Sitzung** für das nächste startbare Ticket vorschlagen (und es nennen): im Terminal `/clear`, im DeepBrook Workspace die Sitzung beenden und das Ticket von seiner Karte starten (erst das wendet die Modellregel des Workspace an). Weiterlaufen darf die Sitzung nur, wenn alles zutrifft: das nächste Ticket baut direkt auf diesem auf (gleiche Spec, großenteils dieselben Dateien), es läuft mit demselben Modell, die letzte Antwort ist weniger als ~50 min her, der Kontext liegt unter ~70k und der Verlauf enthält keine Fehlversuche. Zwischen Tickets nie `/compact` vorschlagen.
