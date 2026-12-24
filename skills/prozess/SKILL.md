@@ -71,11 +71,22 @@ Die Vorlage des Skills `pr` hat keine Zeile dafür; die Verknüpfung schreibst d
 
 | PR | Zeile im Text |
 |---|---|
-| Ticket-PR | `Closes #<nr>` |
-| Ticket-PR, das Ticket hat eine Prüfung nach dem Merge (Abschnitt „Prüfungsarten“) | `Refs #<nr>`, damit der Merge es nicht vorzeitig schließt; der Text nennt diese Prüfung |
-| Spec-PR und Abnahme-PR | `Refs #<nr>`, sonst schließt der Merge das Spec-Issue |
+| Ticket-PR | `Closes <ref>` |
+| Ticket-PR, das Ticket hat eine Prüfung nach dem Merge (Abschnitt „Prüfungsarten“) | `Refs <ref>`, damit der Merge es nicht vorzeitig schließt; der Text nennt diese Prüfung |
+| Spec-PR und Abnahme-PR | `Refs <ref>`, sonst schließt der Merge das Spec-Issue |
 
-**Prüfen** nach `gh pr create` und vor dem Setzen der Karte auf Review: `gh pr view <nr> --json closingIssuesReferences --jq '.closingIssuesReferences[].number'`. Bei `Closes` muss die Ticketnummer in der Liste stehen, bei `Refs` darf sie nicht darin stehen. Weicht es ab, korrigier den Text (`gh pr edit <nr> --body-file <datei>`) und prüf erneut.
+- **`<ref>`** ist `#<nr>`, wenn Issue und PR im selben Repo liegen, sonst vollständig `<owner>/<repo>#<nr>`. Liegt das Issue in einem anderen Repo als der PR (z. B. Ticket im Projekt, Änderung im Paket), ist nur die qualifizierte Form eindeutig; ein nacktes `#<nr>` meint das Repo des PR.
+- **Nur eine schließende Referenz:** Ein Ticket-PR trägt genau ein `Closes`, das beabsichtigte. Ein Spec-, Abnahme- oder `Refs`-PR trägt keines. Schreib auch sonst kein `Closes`, `Fixes` oder `Resolves` (in beliebiger Schreibweise) in Titel oder Text, auch nicht in Beispielen oder zitierten Regeln; GitHub wertet jedes als schließende Referenz.
+
+**Prüfen** nach `gh pr create` und vor dem Setzen der Karte auf Review, jeweils Repo **und** Nummer:
+
+```bash
+gh pr view <pr> --json closingIssuesReferences --jq '[.closingIssuesReferences[] | "\(.repository.owner.login)/\(.repository.name)#\(.number)"]'
+```
+
+- Bei `Closes`: Die Liste enthält genau das beabsichtigte `<owner>/<repo>#<nr>` und sonst nichts. Ein gleich nummeriertes Issue eines anderen Repos zählt nicht.
+- Bei `Refs`: Die Liste ist leer, und der PR-Text enthält die Zeile `Refs <ref>` mit dem beabsichtigten Issue (`gh pr view <pr> --json body --jq .body | grep -n 'Refs'`). Ein leeres Ergebnis allein beweist nicht, dass die Referenz im Text steht.
+- Weicht etwas ab, korrigier den Text (`gh pr edit <pr> --body-file <datei>`) und prüf erneut. **Höchstens zwei Korrekturen:** Stimmt es danach nicht, oder lässt sich die Verknüpfung nicht herstellen oder prüfen (z. B. fehlende Rechte auf das Ziel-Repo, ein Fehler von `gh`), halt an, nenn dem Nutzer den Grund und setz die Karte nicht auf Review.
 
 ## Ticket umsetzen
 
